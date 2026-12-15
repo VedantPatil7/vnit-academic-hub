@@ -1,0 +1,123 @@
+import type { Department } from './schema';
+
+export const departments: Department[] = [
+  {
+    id: 'cse',
+    name: 'Computer Science & Engineering',
+    shortName: 'CSE',
+    icon: 'Monitor',
+    color: '#6366f1',
+    gradient: 'from-indigo-500 to-blue-500',
+    totalCredits: 170,
+    years: 4,
+    description: 'Algorithms, AI, Systems & Software Engineering',
+  },
+  {
+    id: 'ai-ds',
+    name: 'Artificial Intelligence & Data Science',
+    shortName: 'AI & DS',
+    icon: 'Brain',
+    color: '#a855f7',
+    gradient: 'from-purple-500 to-pink-500',
+    totalCredits: 170,
+    years: 4,
+    description: 'Machine Learning, Deep Learning & Data Analytics',
+  },
+  {
+    id: 'ece',
+    name: 'Electronics & Communication Engineering',
+    shortName: 'ECE',
+    icon: 'Radio',
+    color: '#06b6d4',
+    gradient: 'from-cyan-500 to-teal-500',
+    totalCredits: 170,
+    years: 4,
+    description: 'Signals, VLSI, Communication & Embedded Systems',
+  },
+  {
+    id: 'eee',
+    name: 'Electrical & Electronics Engineering',
+    shortName: 'EEE',
+    icon: 'Zap',
+    color: '#f59e0b',
+    gradient: 'from-amber-500 to-yellow-500',
+    totalCredits: 170,
+    years: 4,
+    description: 'Power Systems, Control & Electrical Machines',
+  },
+  {
+    id: 'mechanical',
+    name: 'Mechanical Engineering',
+    shortName: 'Mech',
+    icon: 'Cog',
+    color: '#ef4444',
+    gradient: 'from-red-500 to-orange-500',
+    totalCredits: 170,
+    years: 4,
+    description: 'Thermodynamics, Design, Manufacturing & Robotics',
+  },
+  {
+    id: 'civil',
+    name: 'Civil Engineering',
+    shortName: 'Civil',
+    icon: 'Building2',
+    color: '#22c55e',
+    gradient: 'from-emerald-500 to-green-500',
+    totalCredits: 170,
+    years: 4,
+    description: 'Structures, Geotechnical, Transportation & Environment',
+  },
+  {
+    id: 'chemical',
+    name: 'Chemical Engineering',
+    shortName: 'Chem',
+    icon: 'FlaskConical',
+    color: '#ec4899',
+    gradient: 'from-pink-500 to-rose-500',
+    totalCredits: 170,
+    years: 4,
+    description: 'Process Engineering, Thermodynamics & Reactions',
+  },
+  {
+    id: 'metallurgical',
+    name: 'Metallurgical & Materials Engineering',
+    shortName: 'MME',
+    icon: 'Gem',
+    color: '#8b5cf6',
+    gradient: 'from-violet-500 to-purple-500',
+    totalCredits: 170,
+    years: 4,
+    description: 'Materials Science, Metallurgy & Nanomaterials',
+  },
+  {
+    id: 'mining',
+    name: 'Mining Engineering',
+    shortName: 'Mining',
+    icon: 'Mountain',
+    color: '#78716c',
+    gradient: 'from-stone-500 to-zinc-500',
+    totalCredits: 170,
+    years: 4,
+    description: 'Mine Planning, Rock Mechanics & Resource Extraction',
+  },
+  {
+    id: 'architecture',
+    name: 'Architecture & Planning',
+    shortName: 'Arch',
+    icon: 'Landmark',
+    color: '#d946ef',
+    gradient: 'from-fuchsia-500 to-purple-500',
+    totalCredits: 200,
+    years: 5,
+    description: 'Architectural Design, Planning & Building Science',
+  },
+];
+
+export function getDepartment(id: string): Department | undefined {
+  return departments.find((d) => d.id === id);
+}
+
+export function getDepartmentsByYear(year: number): Department[] {
+  if (year === 1) return departments;
+  return departments;
+}
