@@ -1,62 +1,67 @@
 'use client';
 
-import { useCallback } from 'react';
-import { useLocalStorage } from './useLocalStorage';
-import { PROGRESS_STORAGE_KEY } from '@/lib/constants';
-import type { StudentProgress } from '@/data/schema';
+import { useState, useEffect, useCallback } from 'react';
+import type { StudentProgress, Subject } from '@/data/schema';
+import {
+  getProgress,
+  getSemesterCompletionStats,
+  getSemesterId,
+  getSubjectCompletionStats,
+  isQuestionSolved as checkQuestionSolved,
+  isTopicCompleted,
+  subscribeProgress,
+  toggleQuestionSolved as toggleQuestionInStore,
+  toggleTopicCompleted,
+  type CompletionStats,
+} from '@/lib/progress';
 
-const DEFAULT_PROGRESS: StudentProgress = {
+const EMPTY_PROGRESS: StudentProgress = {
   completedTopics: {},
+  semesterProgress: {},
   solvedQuestions: {},
   videoNotes: {},
 };
 
 export function useProgress() {
-  const [progress, setProgress] = useLocalStorage<StudentProgress>(
-    PROGRESS_STORAGE_KEY,
-    DEFAULT_PROGRESS
-  );
+  const [progress, setProgress] = useState<StudentProgress>(EMPTY_PROGRESS);
+
+  useEffect(() => {
+    const sync = () => setProgress(getProgress());
+    sync();
+    return subscribeProgress(sync);
+  }, []);
 
   const toggleTopicComplete = useCallback(
-    (topicId: string) => {
-      setProgress((prev) => ({
-        ...prev,
-        completedTopics: {
-          ...prev.completedTopics,
-          [topicId]: !prev.completedTopics[topicId],
-        },
-      }));
+    (topicId: string, semesterId?: string, subjectId?: string) => {
+      toggleTopicCompleted(topicId, semesterId, subjectId);
+      setProgress(getProgress());
     },
-    [setProgress]
+    []
   );
 
   const toggleQuestionSolved = useCallback(
     (topicId: string, questionId: number) => {
-      setProgress((prev) => {
-        const current = prev.solvedQuestions[topicId] || [];
-        const updated = current.includes(questionId)
-          ? current.filter((id) => id !== questionId)
-          : [...current, questionId];
-        return {
-          ...prev,
-          solvedQuestions: {
-            ...prev.solvedQuestions,
-            [topicId]: updated,
-          },
-        };
-      });
+      toggleQuestionInStore(topicId, questionId);
+      setProgress(getProgress());
     },
-    [setProgress]
+    []
   );
 
   const isTopicComplete = useCallback(
-    (topicId: string) => !!progress.completedTopics[topicId],
-    [progress.completedTopics]
+    (topicId: string, semesterId?: string, subjectId?: string) => {
+      if (semesterId && subjectId) {
+        return !!progress.semesterProgress?.[semesterId]?.[subjectId]?.[topicId];
+      }
+      return isTopicCompleted(topicId);
+    },
+    [progress]
   );
 
   const isQuestionSolved = useCallback(
-    (topicId: string, questionId: number) =>
-      (progress.solvedQuestions[topicId] || []).includes(questionId),
+    (topicId: string, questionId: number) => {
+      const list = progress.solvedQuestions[topicId];
+      return list ? list.includes(questionId) : checkQuestionSolved(topicId, questionId);
+    },
     [progress.solvedQuestions]
   );
 
@@ -68,13 +73,31 @@ export function useProgress() {
     [progress.solvedQuestions]
   );
 
+  const getSubjectStats = useCallback(
+    (subject: Subject): CompletionStats =>
+      getSubjectCompletionStats(subject, progress),
+    [progress]
+  );
+
+  const getSemesterStats = useCallback(
+    (subjects: Subject[], semesterNumber: number): CompletionStats =>
+      getSemesterCompletionStats(subjects, semesterNumber, progress),
+    [progress]
+  );
+
   const getSubjectProgress = useCallback(
-    (topicIds: string[]) => {
+    (topicIds: string[], semesterNumber?: number, subjectId?: string) => {
       if (topicIds.length === 0) return 0;
+      if (semesterNumber !== undefined && subjectId) {
+        const semId = getSemesterId(semesterNumber);
+        const subjMap = progress.semesterProgress?.[semId]?.[subjectId] ?? {};
+        const completed = topicIds.filter((id) => !!subjMap[id]).length;
+        return Math.round((completed / topicIds.length) * 100);
+      }
       const completed = topicIds.filter((id) => progress.completedTopics[id]).length;
       return Math.round((completed / topicIds.length) * 100);
     },
-    [progress.completedTopics]
+    [progress]
   );
 
   return {
@@ -84,6 +107,8 @@ export function useProgress() {
     isTopicComplete,
     isQuestionSolved,
     getTopicProgress,
+    getSubjectStats,
+    getSemesterStats,
     getSubjectProgress,
   };
 }

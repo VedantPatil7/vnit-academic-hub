@@ -82,12 +82,12 @@ const markdownComponents: Components = {
     </h2>
   ),
   h3: ({ children }) => (
-    <h3 className="mb-2 mt-4 text-base font-semibold text-indigo-300">
+    <h3 className="mb-2 mt-4 text-base font-semibold text-indigo-700 dark:text-indigo-300">
       {children}
     </h3>
   ),
   h4: ({ children }) => (
-    <h4 className="mb-1.5 mt-3 text-sm font-semibold text-purple-300">
+    <h4 className="mb-1.5 mt-3 text-sm font-semibold text-purple-700 dark:text-purple-300">
       {children}
     </h4>
   ),
@@ -139,7 +139,7 @@ const markdownComponents: Components = {
     return (
       <code
         {...props}
-        className="rounded-md border border-indigo-500/20 bg-indigo-500/10 px-1.5 py-0.5 font-mono text-[13px] text-indigo-300"
+        className="rounded-md border border-indigo-500/20 bg-indigo-500/10 px-1.5 py-0.5 font-mono text-[13px] text-indigo-700 dark:text-indigo-300"
       >
         {children}
       </code>
@@ -166,7 +166,7 @@ export function LectureNotes({ content, subjectCode }: LectureNotesProps) {
   };
 
   return (
-    <section className="glass-card flex h-full flex-col rounded-2xl p-5 sm:p-6">
+    <section className="glass-card reading-surface flex h-full flex-col rounded-2xl p-5 sm:p-6">
       {/* Header */}
       <div className="mb-4 flex items-center justify-between gap-3 border-b border-[var(--border-color)] pb-4">
         <div className="flex items-center gap-2.5">

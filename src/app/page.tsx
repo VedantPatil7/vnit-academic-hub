@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import {
@@ -13,6 +14,10 @@ import {
 import { cn } from '@/lib/utils';
 import { academicYears } from '@/data/years';
 import { departments } from '@/data/departments';
+import { useSpatial } from '@/components/spatial/SpatialContext';
+import { SpatialCard } from '@/components/spatial/SpatialCard';
+import { AutoColorDriftToggle } from '@/components/spatial/SpatialControls';
+import { getSubjectPalette } from '@/lib/subject-palette';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -54,12 +59,12 @@ const stats = [
   },
 ];
 
-const yearGradients = [
-  'from-indigo-500/20 via-blue-500/10 to-transparent',
-  'from-purple-500/20 via-fuchsia-500/10 to-transparent',
-  'from-cyan-500/20 via-teal-500/10 to-transparent',
-  'from-amber-500/20 via-orange-500/10 to-transparent',
-  'from-fuchsia-500/20 via-pink-500/10 to-transparent',
+const yearAccents = [
+  { primary: '#6366f1', secondary: '#38bdf8' },
+  { primary: '#a855f7', secondary: '#ec4899' },
+  { primary: '#06b6d4', secondary: '#10b981' },
+  { primary: '#f59e0b', secondary: '#ef4444' },
+  { primary: '#d946ef', secondary: '#8b5cf6' },
 ];
 
 const yearDescriptions = [
@@ -71,30 +76,29 @@ const yearDescriptions = [
 ];
 
 export default function HomePage() {
+  const { setActiveSubjectKey, triggerWarpBurst, prefersReducedMotion } = useSpatial();
+
+  useEffect(() => {
+    setActiveSubjectKey(null);
+  }, [setActiveSubjectKey]);
+
   return (
     <div className="relative overflow-hidden">
-      {/* Ambient gradient mesh background */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
-      >
-        <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[780px] h-[420px] rounded-full bg-indigo-500/10 blur-[120px]" />
-        <div className="absolute top-1/3 -right-32 w-[480px] h-[480px] rounded-full bg-purple-500/10 blur-[120px]" />
-        <div className="absolute bottom-0 -left-32 w-[460px] h-[460px] rounded-full bg-cyan-500/10 blur-[120px]" />
-      </div>
-
       {/* Hero Section */}
       <section className="relative animated-gradient-bg border-b border-border/60">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
             className="max-w-3xl mx-auto text-center space-y-6"
           >
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-bg-glass border border-border backdrop-blur-xl text-xs font-medium text-text-secondary">
-              <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
-              <span>Visvesvaraya National Institute of Technology, Nagpur</span>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-bg-glass border border-border backdrop-blur-xl text-xs font-medium text-text-secondary">
+                <Sparkles className="w-3.5 h-3.5" style={{ color: 'var(--primary)' }} />
+                <span>Visvesvaraya National Institute of Technology, Nagpur</span>
+              </div>
+              <AutoColorDriftToggle />
             </div>
 
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight">
@@ -110,7 +114,12 @@ export default function HomePage() {
             <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
               <Link
                 href="/1st-year"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-sm text-white bg-gradient-to-r from-indigo-500 via-purple-500 to-cyan-500 hover:opacity-95 shadow-lg shadow-indigo-500/20 transition-all"
+                onClick={() => triggerWarpBurst()}
+                style={{
+                  backgroundImage: 'linear-gradient(135deg, var(--primary), #a855f7, var(--secondary))',
+                  boxShadow: '0 10px 30px -10px rgba(var(--primary-rgb), 0.5)',
+                }}
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-sm text-white hover:opacity-95 transition-all"
               >
                 <GraduationCap className="w-4 h-4" />
                 <span>Explore Curriculum</span>
@@ -128,7 +137,7 @@ export default function HomePage() {
           {/* Stats Grid */}
           <motion.div
             variants={containerVariants}
-            initial="hidden"
+            initial={prefersReducedMotion ? false : 'hidden'}
             animate="visible"
             className="mt-16 grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-4xl mx-auto"
           >
@@ -169,14 +178,17 @@ export default function HomePage() {
         className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20"
       >
         <motion.div
-          initial={{ opacity: 0, y: 12 }}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.4 }}
           className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10"
         >
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-indigo-400 mb-2">
+            <p
+              className="text-xs font-semibold uppercase tracking-wider mb-2"
+              style={{ color: 'var(--primary)' }}
+            >
               Choose Your Year
             </p>
             <h2 className="text-2xl sm:text-3xl font-bold text-text-primary">
@@ -191,63 +203,63 @@ export default function HomePage() {
 
         <motion.div
           variants={containerVariants}
-          initial="hidden"
+          initial={prefersReducedMotion ? false : 'hidden'}
           whileInView="visible"
           viewport={{ once: true, margin: '-60px' }}
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5"
         >
-          {academicYears.map((year, idx) => (
-            <motion.div
-              key={year.id}
-              variants={itemVariants}
-              whileHover={{ y: -5, scale: 1.01 }}
-              transition={{ type: 'spring', stiffness: 320, damping: 24 }}
-            >
-              <Link
-                href={`/${year.slug}`}
-                className="glass-card group flex flex-col justify-between h-full p-6 transition-all"
-              >
-                <div
-                  className={cn(
-                    'absolute inset-x-0 top-0 h-24 bg-gradient-to-b pointer-events-none opacity-80 group-hover:opacity-100 transition-opacity',
-                    yearGradients[idx % yearGradients.length]
-                  )}
-                />
+          {academicYears.map((year, idx) => {
+            const accent = yearAccents[idx % yearAccents.length];
+            return (
+              <motion.div key={year.id} variants={itemVariants} className="h-full">
+                <Link
+                  href={`/${year.slug}`}
+                  onClick={() => triggerWarpBurst()}
+                  className="block h-full"
+                >
+                  <SpatialCard
+                    accentColor={accent.primary}
+                    secondaryColor={accent.secondary}
+                    className="group p-6 flex flex-col justify-between"
+                  >
+                    <div className="flex flex-col justify-between h-full">
+                      <div className="space-y-4">
+                        <div className="flex items-center justify-between">
+                          <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-bg-tertiary/90 border border-border text-text-secondary">
+                            Semesters {year.semesters[0]} &amp; {year.semesters[1]}
+                          </span>
+                          <span className="text-xs font-mono text-text-tertiary">
+                            0{year.number}
+                          </span>
+                        </div>
 
-                <div className="relative space-y-4">
-                  <div className="flex items-center justify-between">
-                    <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-bg-tertiary/90 border border-border text-text-secondary">
-                      Semesters {year.semesters[0]} & {year.semesters[1]}
-                    </span>
-                    <span className="text-xs font-mono text-text-tertiary">
-                      0{year.number}
-                    </span>
-                  </div>
+                        <div>
+                          <h3 className="text-xl font-bold text-text-primary group-hover:gradient-text transition-all">
+                            {year.name}
+                          </h3>
+                          <p className="mt-2 text-sm text-text-secondary leading-relaxed">
+                            {yearDescriptions[idx]}
+                          </p>
+                        </div>
+                      </div>
 
-                  <div>
-                    <h3 className="text-xl font-bold text-text-primary group-hover:gradient-text transition-all">
-                      {year.name}
-                    </h3>
-                    <p className="mt-2 text-sm text-text-secondary leading-relaxed">
-                      {yearDescriptions[idx]}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="relative mt-6 pt-4 border-t border-border/70 flex items-center justify-between text-xs font-medium text-text-secondary group-hover:text-text-primary transition-colors">
-                  <span>View departments</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </div>
-              </Link>
-            </motion.div>
-          ))}
+                      <div className="mt-6 pt-4 border-t border-border/70 flex items-center justify-between text-xs font-medium text-text-secondary group-hover:text-text-primary transition-colors">
+                        <span>View departments</span>
+                        <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                      </div>
+                    </div>
+                  </SpatialCard>
+                </Link>
+              </motion.div>
+            );
+          })}
         </motion.div>
       </section>
 
       {/* Departments Strip */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-10">
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.45 }}
@@ -259,12 +271,14 @@ export default function HomePage() {
                 Supported Departments ({departments.length})
               </h2>
               <p className="text-xs sm:text-sm text-text-secondary mt-1">
-                Complete B.Tech & B.Arch curriculum coverage across VNIT
+                Complete B.Tech &amp; B.Arch curriculum coverage across VNIT
               </p>
             </div>
             <Link
               href="/2nd-year"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-400 hover:text-indigo-300 transition-colors"
+              onClick={() => triggerWarpBurst()}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold transition-colors"
+              style={{ color: getSubjectPalette('cse-csl213').primary }}
             >
               <span>Browse branch curricula</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -276,6 +290,7 @@ export default function HomePage() {
               <Link
                 key={dept.id}
                 href={`/2nd-year/${dept.id}`}
+                onClick={() => triggerWarpBurst()}
                 className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-bg-secondary/70 hover:bg-bg-tertiary border border-border hover:border-border-hover text-xs font-medium text-text-secondary hover:text-text-primary transition-all"
               >
                 <span

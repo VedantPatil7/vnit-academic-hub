@@ -94,8 +94,14 @@ export interface CurriculumScheme {
   isActive: boolean;
 }
 
+export type SemesterProgressMap = Record<
+  string,
+  Record<string, Record<string, boolean>>
+>;
+
 export interface StudentProgress {
   completedTopics: Record<string, boolean>;
+  semesterProgress: SemesterProgressMap;
   solvedQuestions: Record<string, number[]>;
   videoNotes: Record<string, VideoNote[]>;
   lastVisited?: string;

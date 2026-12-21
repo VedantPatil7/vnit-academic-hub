@@ -20,7 +20,7 @@ export function QuickFormulas({ content }: QuickFormulasProps) {
   }
 
   return (
-    <section className="glass-card relative overflow-hidden rounded-2xl">
+    <section className="glass-card reading-surface relative overflow-hidden rounded-2xl">
       {/* 3px gradient left accent */}
       <div
         aria-hidden="true"

@@ -1,13 +1,58 @@
-import type { StudentProgress } from '@/data/schema';
+import type { SemesterProgressMap, StudentProgress, Subject } from '@/data/schema';
+import { getAllSubjects } from '@/data/curriculum';
 import { PROGRESS_STORAGE_KEY } from '@/lib/constants';
 
 export const PROGRESS_EVENT = 'vnit-progress-updated';
 
 const DEFAULT_PROGRESS: StudentProgress = {
   completedTopics: {},
+  semesterProgress: {},
   solvedQuestions: {},
   videoNotes: {},
 };
+
+export function getSemesterId(semesterNumber: number): string {
+  return `sem-${semesterNumber}`;
+}
+
+function findTopicLocation(
+  topicId: string
+): { semesterId: string; subjectId: string } | null {
+  const subjects = getAllSubjects();
+  for (const subj of subjects) {
+    if (subj.topics.some((t) => t.id === topicId)) {
+      return {
+        semesterId: getSemesterId(subj.semesterNumber),
+        subjectId: subj.id,
+      };
+    }
+  }
+  return null;
+}
+
+function migrateLegacyProgress(
+  completedTopics: Record<string, boolean>,
+  existingSemesterProgress?: SemesterProgressMap
+): SemesterProgressMap {
+  const scoped: SemesterProgressMap = existingSemesterProgress
+    ? JSON.parse(JSON.stringify(existingSemesterProgress))
+    : {};
+
+  for (const [topicId, isDone] of Object.entries(completedTopics)) {
+    if (!isDone) continue;
+    const loc = findTopicLocation(topicId);
+    if (!loc) continue;
+    if (!scoped[loc.semesterId]) scoped[loc.semesterId] = {};
+    if (!scoped[loc.semesterId][loc.subjectId]) {
+      scoped[loc.semesterId][loc.subjectId] = {};
+    }
+    if (scoped[loc.semesterId][loc.subjectId][topicId] === undefined) {
+      scoped[loc.semesterId][loc.subjectId][topicId] = true;
+    }
+  }
+
+  return scoped;
+}
 
 export function getProgress(): StudentProgress {
   if (typeof window === 'undefined') return DEFAULT_PROGRESS;
@@ -15,8 +60,15 @@ export function getProgress(): StudentProgress {
     const raw = window.localStorage.getItem(PROGRESS_STORAGE_KEY);
     if (!raw) return DEFAULT_PROGRESS;
     const parsed = JSON.parse(raw) as Partial<StudentProgress>;
+    const completedTopics = parsed.completedTopics ?? {};
+    const semesterProgress = migrateLegacyProgress(
+      completedTopics,
+      parsed.semesterProgress
+    );
+
     return {
-      completedTopics: parsed.completedTopics ?? {},
+      completedTopics,
+      semesterProgress,
       solvedQuestions: parsed.solvedQuestions ?? {},
       videoNotes:
         parsed.videoNotes && !Array.isArray(parsed.videoNotes)
@@ -39,27 +91,121 @@ export function saveProgress(progress: StudentProgress): void {
   }
 }
 
-export function isTopicCompleted(topicId: string): boolean {
-  return !!getProgress().completedTopics[topicId];
+export function isTopicCompleted(
+  topicId: string,
+  semesterId?: string,
+  subjectId?: string
+): boolean {
+  const progress = getProgress();
+  if (semesterId && subjectId) {
+    return !!progress.semesterProgress?.[semesterId]?.[subjectId]?.[topicId];
+  }
+  const loc = findTopicLocation(topicId);
+  if (loc) {
+    return !!progress.semesterProgress?.[loc.semesterId]?.[loc.subjectId]?.[topicId];
+  }
+  return !!progress.completedTopics[topicId];
 }
 
-export function setTopicCompleted(topicId: string, completed: boolean): StudentProgress {
+export function setTopicCompleted(
+  topicId: string,
+  completed: boolean,
+  semesterId?: string,
+  subjectId?: string
+): StudentProgress {
   const current = getProgress();
+  const resolved =
+    semesterId && subjectId
+      ? { semesterId, subjectId }
+      : findTopicLocation(topicId);
+
+  const nextSemesterProgress: SemesterProgressMap = {
+    ...current.semesterProgress,
+  };
+
+  if (resolved) {
+    const prevSem = nextSemesterProgress[resolved.semesterId] ?? {};
+    const prevSubj = prevSem[resolved.subjectId] ?? {};
+    nextSemesterProgress[resolved.semesterId] = {
+      ...prevSem,
+      [resolved.subjectId]: {
+        ...prevSubj,
+        [topicId]: completed,
+      },
+    };
+  }
+
   const updated: StudentProgress = {
     ...current,
     completedTopics: {
       ...current.completedTopics,
       [topicId]: completed,
     },
+    semesterProgress: nextSemesterProgress,
   };
   saveProgress(updated);
   return updated;
 }
 
-export function toggleTopicCompleted(topicId: string): boolean {
-  const nextValue = !isTopicCompleted(topicId);
-  setTopicCompleted(topicId, nextValue);
+export function toggleTopicCompleted(
+  topicId: string,
+  semesterId?: string,
+  subjectId?: string
+): boolean {
+  const nextValue = !isTopicCompleted(topicId, semesterId, subjectId);
+  setTopicCompleted(topicId, nextValue, semesterId, subjectId);
   return nextValue;
+}
+
+export interface CompletionStats {
+  completed: number;
+  total: number;
+  percentage: number;
+}
+
+export function getSubjectCompletionStats(
+  subject: Subject,
+  progressInput?: StudentProgress
+): CompletionStats {
+  const total = subject.topics.length;
+  if (total === 0) return { completed: 0, total: 0, percentage: 0 };
+
+  const progress = progressInput ?? getProgress();
+  const semId = getSemesterId(subject.semesterNumber);
+  const subjectMap = progress.semesterProgress?.[semId]?.[subject.id] ?? {};
+
+  const completed = subject.topics.filter((t) => !!subjectMap[t.id]).length;
+  return {
+    completed,
+    total,
+    percentage: Math.round((completed / total) * 100),
+  };
+}
+
+export function getSemesterCompletionStats(
+  subjects: Subject[],
+  semesterNumber: number,
+  progressInput?: StudentProgress
+): CompletionStats {
+  const progress = progressInput ?? getProgress();
+  const semId = getSemesterId(semesterNumber);
+  const semMap = progress.semesterProgress?.[semId] ?? {};
+
+  let completed = 0;
+  let total = 0;
+
+  for (const subject of subjects) {
+    if (subject.semesterNumber !== semesterNumber) continue;
+    const subjMap = semMap[subject.id] ?? {};
+    total += subject.topics.length;
+    completed += subject.topics.filter((t) => !!subjMap[t.id]).length;
+  }
+
+  return {
+    completed,
+    total,
+    percentage: total > 0 ? Math.round((completed / total) * 100) : 0,
+  };
 }
 
 export function getSolvedQuestions(topicId: string): number[] {

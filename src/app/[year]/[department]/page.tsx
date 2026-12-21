@@ -1,9 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowRight,
   BookOpen,
@@ -24,22 +24,27 @@ import { getAcademicYear } from '@/data/years';
 import { getDepartment } from '@/data/departments';
 import { getSubjectsForSemester } from '@/data/curriculum';
 import { useProgress } from '@/hooks/useProgress';
+import { useSpatial } from '@/components/spatial/SpatialContext';
+import { SpatialCard } from '@/components/spatial/SpatialCard';
+import { ProgressRing } from '@/components/spatial/ProgressRing';
+import { getSubjectPalette } from '@/lib/subject-palette';
 
 const containerVariants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
     transition: {
-      staggerChildren: 0.06,
+      staggerChildren: 0.055,
     },
   },
 };
 
 const itemVariants = {
-  hidden: { opacity: 0, y: 14 },
+  hidden: { opacity: 0, y: 14, filter: 'blur(4px)' },
   visible: {
     opacity: 1,
     y: 0,
+    filter: 'blur(0px)',
     transition: { duration: 0.38, ease: [0.22, 1, 0.36, 1] },
   },
 };
@@ -54,7 +59,29 @@ export default function DepartmentPage() {
   const [selectedScheme, setSelectedScheme] = useState(
     CURRICULUM_SCHEMES.find((s) => s.isActive)?.id || '2024'
   );
-  const { getSubjectProgress } = useProgress();
+  const [activeSemester, setActiveSemester] = useState<number>(
+    academicYear?.semesters[0] ?? 1
+  );
+
+  const { getSubjectStats, getSemesterStats } = useProgress();
+  const {
+    setActiveSubjectKey,
+    triggerWarpBurst,
+    isRecedingHub,
+    setIsRecedingHub,
+    prefersReducedMotion,
+  } = useSpatial();
+
+  useEffect(() => {
+    setActiveSubjectKey(null);
+    setIsRecedingHub(false);
+  }, [setActiveSubjectKey, setIsRecedingHub]);
+
+  useEffect(() => {
+    if (academicYear && !academicYear.semesters.includes(activeSemester)) {
+      setActiveSemester(academicYear.semesters[0]);
+    }
+  }, [academicYear, activeSemester]);
 
   if (!academicYear || !department) {
     return (
@@ -80,11 +107,23 @@ export default function DepartmentPage() {
   const effectiveDeptId =
     academicYear.number === 1 ? 'common' : department.id;
 
+  const activeSubjects = getSubjectsForSemester(effectiveDeptId, activeSemester);
+  const activeSemesterStats = getSemesterStats(activeSubjects, activeSemester);
+  const totalSemesterCredits = activeSubjects.reduce(
+    (sum, s) => sum + s.credits,
+    0
+  );
+
   return (
     <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.35 }}
+      animate={
+        prefersReducedMotion
+          ? undefined
+          : isRecedingHub
+          ? { scale: 0.92, opacity: 0.45, filter: 'blur(4px)' }
+          : { scale: 1, opacity: 1, filter: 'blur(0px)' }
+      }
+      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
       className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8"
     >
       <Breadcrumb
@@ -97,7 +136,7 @@ export default function DepartmentPage() {
 
       {/* Department Header with colored accent bar */}
       <motion.div
-        initial={{ opacity: 0, y: 12 }}
+        initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
         className="glass-card p-6 sm:p-8 relative overflow-hidden"
@@ -142,12 +181,12 @@ export default function DepartmentPage() {
             </p>
           </div>
 
-          {/* Cosmetic Curriculum Scheme Buttons */}
+          {/* Curriculum Scheme Selector with sliding pill */}
           <div className="flex flex-col gap-2 shrink-0">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-text-tertiary">
               Curriculum Scheme
             </span>
-            <div className="inline-flex flex-wrap gap-1.5 p-1 rounded-xl bg-bg-secondary/80 border border-border">
+            <div className="relative inline-flex flex-wrap gap-1 p-1 rounded-xl bg-bg-secondary/80 border border-border">
               {CURRICULUM_SCHEMES.map((scheme) => {
                 const isSelected = selectedScheme === scheme.id;
                 return (
@@ -156,12 +195,19 @@ export default function DepartmentPage() {
                     type="button"
                     onClick={() => setSelectedScheme(scheme.id)}
                     className={cn(
-                      'px-3 py-1.5 rounded-lg text-xs font-medium transition-all',
+                      'relative z-10 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors',
                       isSelected
-                        ? 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 shadow-sm'
-                        : 'text-text-secondary hover:text-text-primary border border-transparent'
+                        ? 'text-text-primary'
+                        : 'text-text-secondary hover:text-text-primary'
                     )}
                   >
+                    {isSelected && (
+                      <motion.span
+                        layoutId="scheme-pill"
+                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                        className="absolute inset-0 -z-10 rounded-lg bg-indigo-500/20 border border-indigo-500/35 shadow-sm"
+                      />
+                    )}
                     {scheme.name}
                   </button>
                 );
@@ -178,141 +224,278 @@ export default function DepartmentPage() {
         </div>
       </motion.div>
 
-      {/* Semesters & Subjects */}
-      <div className="space-y-12">
-        {academicYear.semesters.map((semesterNum) => {
-          const subjects = getSubjectsForSemester(effectiveDeptId, semesterNum);
-          const totalSemesterCredits = subjects.reduce(
-            (sum, s) => sum + s.credits,
-            0
-          );
+      {/* Independent Semester Switcher + Spatial HUD */}
+      <section className="space-y-6">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          {/* Sliding-Pill Semester Switcher with per-semester % badges */}
+          <div
+            role="tablist"
+            aria-label="Semester Switcher"
+            className="inline-flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl bg-bg-secondary/80 border border-border backdrop-blur-xl self-start"
+          >
+            {academicYear.semesters.map((semNum) => {
+              const semSubjects = getSubjectsForSemester(effectiveDeptId, semNum);
+              const semStats = getSemesterStats(semSubjects, semNum);
+              const isSelected = activeSemester === semNum;
 
-          return (
-            <section key={semesterNum} className="space-y-5">
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-border">
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-bg-secondary border border-border flex items-center justify-center">
-                    <Calendar className="w-4 h-4 text-indigo-400" />
-                  </div>
-                  <div>
-                    <h2 className="text-xl font-bold text-text-primary">
-                      Semester {semesterNum}
-                    </h2>
-                    <p className="text-xs text-text-tertiary">
-                      {subjects.length} subjects
-                      {totalSemesterCredits > 0
-                        ? ` • ${totalSemesterCredits} total credits`
-                        : ''}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {subjects.length === 0 ? (
-                <div className="glass-card p-8 text-center space-y-2">
-                  <BookOpen className="w-8 h-8 text-text-tertiary mx-auto" />
-                  <p className="text-sm font-medium text-text-primary">
-                    Curriculum subjects coming soon
-                  </p>
-                  <p className="text-xs text-text-secondary">
-                    Subjects for {department.shortName} Semester {semesterNum}{' '}
-                    are currently being compiled.
-                  </p>
-                </div>
-              ) : (
-                <motion.div
-                  variants={containerVariants}
-                  initial="hidden"
-                  animate="visible"
-                  className="bento-grid"
+              return (
+                <button
+                  key={semNum}
+                  role="tab"
+                  type="button"
+                  aria-selected={isSelected}
+                  onClick={() => {
+                    if (semNum !== activeSemester) {
+                      setActiveSemester(semNum);
+                      triggerWarpBurst();
+                    }
+                  }}
+                  className={cn(
+                    'relative z-10 inline-flex items-center gap-2.5 px-4 py-2 rounded-xl text-sm font-semibold transition-colors',
+                    isSelected
+                      ? 'text-text-primary'
+                      : 'text-text-secondary hover:text-text-primary'
+                  )}
                 >
-                  {subjects.map((subj) => {
-                    const subjProgress = getSubjectProgress(
-                      subj.topics.map((t) => t.id)
-                    );
+                  {isSelected && (
+                    <motion.span
+                      layoutId="semester-switch-pill"
+                      transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                      className="absolute inset-0 -z-10 rounded-xl border border-indigo-500/40 bg-gradient-to-r from-indigo-500/20 via-purple-500/20 to-cyan-500/15 shadow-[0_0_24px_-6px_rgba(99,102,241,0.45)]"
+                    />
+                  )}
+                  <Calendar className="w-4 h-4 text-indigo-400" />
+                  <span>Semester {semNum}</span>
+                  <span
+                    className={cn(
+                      'px-2 py-0.5 rounded-full font-mono text-[11px] font-bold border',
+                      isSelected
+                        ? 'bg-indigo-500/25 border-indigo-400/40 text-indigo-300'
+                        : 'bg-white/[0.04] border-border text-text-tertiary'
+                    )}
+                  >
+                    {semStats.percentage}%
+                  </span>
+                </button>
+              );
+            })}
+          </div>
 
-                    return (
+          <div className="text-xs font-mono text-text-tertiary">
+            Independent tracking per semester &bull; No cross-semester overlap
+          </div>
+        </div>
+
+        {/* Spatial HUD Progress Bar & Ring for Active Semester */}
+        <motion.div
+          key={`hud-sem-${activeSemester}`}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35 }}
+          className="glass-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-5"
+        >
+          <div className="flex items-center gap-4">
+            <ProgressRing
+              value={activeSemesterStats.percentage}
+              size={64}
+              strokeWidth={5.5}
+              primaryColor={department.color}
+              secondaryColor="var(--secondary)"
+            />
+            <div className="space-y-1">
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-white/[0.06] border border-border text-text-secondary">
+                  Semester {activeSemester} HUD
+                </span>
+                <span className="text-xs font-mono text-text-tertiary">
+                  {activeSubjects.length} subjects
+                  {totalSemesterCredits > 0 ? ` • ${totalSemesterCredits} credits` : ''}
+                </span>
+              </div>
+              <h2 className="text-lg sm:text-xl font-bold text-text-primary">
+                Semester {activeSemester} Syllabus Completion
+              </h2>
+              <p className="text-xs text-text-secondary">
+                {activeSemesterStats.completed} of {activeSemesterStats.total} topics completed across Semester {activeSemester}
+              </p>
+            </div>
+          </div>
+
+          <div className="w-full sm:w-72 space-y-1.5">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-medium text-text-secondary">
+                Sem {activeSemester} Progress
+              </span>
+              <span className="font-mono font-bold text-text-primary">
+                {activeSemesterStats.percentage}% • {activeSemesterStats.completed}/{activeSemesterStats.total}
+              </span>
+            </div>
+            <div className="h-2.5 w-full overflow-hidden rounded-full bg-white/[0.06] border border-border">
+              <motion.div
+                initial={{ width: 0 }}
+                animate={{ width: `${activeSemesterStats.percentage}%` }}
+                transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                className="h-full rounded-full"
+                style={{
+                  backgroundImage: `linear-gradient(90deg, ${department.color}, var(--secondary))`,
+                  boxShadow:
+                    activeSemesterStats.percentage > 0
+                      ? `0 0 14px ${department.color}80`
+                      : undefined,
+                }}
+              />
+            </div>
+          </div>
+        </motion.div>
+
+        {/* Active Semester Subjects Grid */}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={`sem-grid-${activeSemester}`}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={prefersReducedMotion ? undefined : { opacity: 0, y: -8 }}
+            transition={{ duration: 0.25 }}
+          >
+            {activeSubjects.length === 0 ? (
+              <div className="glass-card p-8 text-center space-y-2">
+                <BookOpen className="w-8 h-8 text-text-tertiary mx-auto" />
+                <p className="text-sm font-medium text-text-primary">
+                  Curriculum subjects coming soon
+                </p>
+                <p className="text-xs text-text-secondary">
+                  Subjects for {department.shortName} Semester {activeSemester} are currently being compiled.
+                </p>
+              </div>
+            ) : (
+              <motion.div
+                variants={containerVariants}
+                initial={prefersReducedMotion ? false : 'hidden'}
+                animate="visible"
+                className="bento-grid"
+              >
+                {activeSubjects.map((subj) => {
+                  const subjStats = getSubjectStats(subj);
+                  const palette = getSubjectPalette(subj.id);
+
+                  return (
                     <motion.div
                       key={subj.id}
                       variants={itemVariants}
-                      whileHover={{ y: -4 }}
-                      transition={{
-                        type: 'spring',
-                        stiffness: 320,
-                        damping: 25,
-                      }}
+                      className="h-full"
                     >
                       <Link
                         href={`/${academicYear.slug}/${department.id}/${subj.id}`}
-                        className="glass-card group flex flex-col justify-between h-full p-5 transition-all"
+                        onClick={() => {
+                          setActiveSubjectKey(subj.id);
+                          setIsRecedingHub(true);
+                          triggerWarpBurst();
+                        }}
+                        className="block h-full"
                       >
-                        <div className="space-y-3.5">
-                          {/* Top Badges: Code + Type */}
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-bg-tertiary border border-border text-text-primary">
-                              {subj.code}
-                            </span>
-                            <span
-                              className={cn(
-                                'px-2.5 py-0.5 rounded-full text-[11px] font-medium border',
-                                getSubjectTypeColor(subj.type)
-                              )}
-                            >
-                              {subj.type} &bull; {getSubjectTypeLabel(subj.type)}
-                            </span>
-                          </div>
-
-                          {/* Subject Name */}
-                          <h3 className="text-base font-bold text-text-primary group-hover:text-indigo-300 transition-colors leading-snug">
-                            {subj.name}
-                          </h3>
-                        </div>
-
-                        <div className="mt-5 space-y-3">
-                          {/* Subject-wise progress bar */}
-                          {subj.topics.length > 0 && (
-                            <div className="space-y-1">
-                              <div className="flex items-center justify-between text-[11px]">
-                                <span className="text-text-tertiary">Progress</span>
-                                <span className="font-mono text-indigo-400">
-                                  {subjProgress}%
+                        <SpatialCard
+                          accentColor={palette.primary}
+                          secondaryColor={palette.secondary}
+                          className="group p-5 flex flex-col justify-between"
+                        >
+                          <div className="flex flex-col justify-between h-full">
+                            <div className="space-y-3.5">
+                              {/* Top Badges: Code + Type */}
+                              <div className="flex items-center justify-between gap-2">
+                                <span
+                                  className="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold border"
+                                  style={{
+                                    backgroundColor: `${palette.primary}18`,
+                                    borderColor: `${palette.primary}40`,
+                                    color: palette.primary,
+                                  }}
+                                >
+                                  {subj.code}
+                                </span>
+                                <span
+                                  className={cn(
+                                    'px-2.5 py-0.5 rounded-full text-[11px] font-medium border',
+                                    getSubjectTypeColor(subj.type)
+                                  )}
+                                >
+                                  {subj.type} &bull; {getSubjectTypeLabel(subj.type)}
                                 </span>
                               </div>
-                              <div className="h-1.5 rounded-full bg-bg-tertiary overflow-hidden">
-                                <div
-                                  className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-all duration-500"
-                                  style={{ width: `${subjProgress}%` }}
-                                />
+
+                              {/* Subject Name + Live SVG Progress Ring */}
+                              <div className="flex items-start justify-between gap-3">
+                                <h3 className="text-base font-bold text-text-primary transition-colors leading-snug">
+                                  {subj.name}
+                                </h3>
+                                {subj.topics.length > 0 && (
+                                  <ProgressRing
+                                    value={subjStats.percentage}
+                                    size={46}
+                                    strokeWidth={4}
+                                    primaryColor={palette.primary}
+                                    secondaryColor={palette.secondary}
+                                  />
+                                )}
                               </div>
                             </div>
-                          )}
 
-                          {/* Metadata footer */}
-                          <div className="pt-3 border-t border-border/70 flex items-center justify-between text-xs text-text-secondary">
-                            <div className="flex items-center gap-3 font-mono text-text-tertiary">
-                              <span className="text-text-secondary font-semibold">
-                                {formatCredits(subj.credits)}
-                              </span>
-                              <span>{formatLTP(subj.ltp)}</span>
-                            </div>
+                            <div className="mt-5 space-y-3">
+                              {/* Subject-wise linear progress bar */}
+                              {subj.topics.length > 0 && (
+                                <div className="space-y-1">
+                                  <div className="flex items-center justify-between text-[11px]">
+                                    <span className="text-text-tertiary">
+                                      {subjStats.completed}/{subjStats.total} Topics
+                                    </span>
+                                    <span
+                                      className="font-mono font-semibold"
+                                      style={{ color: palette.primary }}
+                                    >
+                                      {subjStats.percentage}%
+                                    </span>
+                                  </div>
+                                  <div className="h-1.5 rounded-full bg-bg-tertiary overflow-hidden">
+                                    <div
+                                      className="h-full rounded-full transition-all duration-500"
+                                      style={{
+                                        width: `${subjStats.percentage}%`,
+                                        backgroundImage: `linear-gradient(90deg, ${palette.primary}, ${palette.secondary})`,
+                                      }}
+                                    />
+                                  </div>
+                                </div>
+                              )}
 
-                            <div className="inline-flex items-center gap-1.5 text-text-secondary group-hover:text-text-primary transition-colors">
-                              <Layers className="w-3.5 h-3.5 text-indigo-400" />
-                              <span>{subj.topics.length} topics</span>
-                              <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                              {/* Metadata footer */}
+                              <div className="pt-3 border-t border-border/70 flex items-center justify-between text-xs text-text-secondary">
+                                <div className="flex items-center gap-3 font-mono text-text-tertiary">
+                                  <span className="text-text-secondary font-semibold">
+                                    {formatCredits(subj.credits)}
+                                  </span>
+                                  <span>{formatLTP(subj.ltp)}</span>
+                                </div>
+
+                                <div className="inline-flex items-center gap-1.5 text-text-secondary group-hover:text-text-primary transition-colors">
+                                  <Layers
+                                    className="w-3.5 h-3.5"
+                                    style={{ color: palette.primary }}
+                                  />
+                                  <span>{subj.topics.length} topics</span>
+                                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                                </div>
+                              </div>
                             </div>
                           </div>
-                        </div>
+                        </SpatialCard>
                       </Link>
                     </motion.div>
-                    );
-                  })}
-                </motion.div>
-              )}
-            </section>
-          );
-        })}
-      </div>
+                  );
+                })}
+              </motion.div>
+            )}
+          </motion.div>
+        </AnimatePresence>
+      </section>
     </motion.div>
   );
 }

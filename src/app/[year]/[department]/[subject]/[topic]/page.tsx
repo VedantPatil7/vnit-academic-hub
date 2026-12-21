@@ -27,11 +27,16 @@ import { QuickFormulas } from '@/components/topic/QuickFormulas';
 import { ExamTags } from '@/components/topic/ExamTags';
 import { TopicCheckbox } from '@/components/progress/TopicCheckbox';
 import {
+  getSemesterId,
   isTopicCompleted,
   setLastVisited,
   subscribeProgress,
 } from '@/lib/progress';
 import { cn, deslugify } from '@/lib/utils';
+import { useSpatial } from '@/components/spatial/SpatialContext';
+import { SectionEntrance, CascadeGroup, CascadeItem } from '@/components/spatial/SectionTransition';
+import { ReadingFocusToggle } from '@/components/spatial/SpatialControls';
+import { getSubjectPalette } from '@/lib/subject-palette';
 
 export default function TopicWorkspacePage() {
   const params = useParams<{
@@ -58,20 +63,36 @@ export default function TopicWorkspacePage() {
 
   const yearMeta = getAcademicYear(year);
   const departmentMeta = getDepartment(department);
+  const { setActiveSubjectKey, setIsRecedingHub, triggerWarpBurst } = useSpatial();
 
   const [isTheaterMode, setIsTheaterMode] = useState(false);
   const [isComplete, setIsComplete] = useState(false);
   const [mobileTab, setMobileTab] = useState<'notes' | 'problems'>('notes');
 
+  const semesterId = subjectData ? getSemesterId(subjectData.semesterNumber) : undefined;
+  const palette = getSubjectPalette(subjectData?.id);
+
+  // Lock subject signature palette while in Topic Workspace
+  useEffect(() => {
+    setIsRecedingHub(false);
+    if (subjectData) {
+      setActiveSubjectKey(subjectData.id);
+    }
+    return () => {
+      setActiveSubjectKey(null);
+    };
+  }, [subjectData, setActiveSubjectKey, setIsRecedingHub]);
+
   // Sync completion state and last visited route
   useEffect(() => {
-    if (!topicData) return;
-    setIsComplete(isTopicCompleted(topicData.id));
+    if (!topicData || !subjectData) return;
+    const semId = getSemesterId(subjectData.semesterNumber);
+    setIsComplete(isTopicCompleted(topicData.id, semId, subjectData.id));
     setLastVisited(`/${year}/${department}/${subject}/${topic}`);
     return subscribeProgress(() => {
-      setIsComplete(isTopicCompleted(topicData.id));
+      setIsComplete(isTopicCompleted(topicData.id, semId, subjectData.id));
     });
-  }, [topicData, year, department, subject, topic]);
+  }, [topicData, subjectData, year, department, subject, topic]);
 
   // Escape exits theater mode
   useEffect(() => {
@@ -135,241 +156,274 @@ export default function TopicWorkspacePage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
-      {/* Theater Mode Backdrop Overlay */}
-      <AnimatePresence>
-        {isTheaterMode && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            onClick={() => setIsTheaterMode(false)}
-            aria-label="Exit theater mode"
-            className="fixed inset-0 z-40 cursor-pointer bg-black/85 backdrop-blur-sm"
-          />
-        )}
-      </AnimatePresence>
+    <SectionEntrance sectionKey={topicData.id}>
+      <div className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+        {/* Theater Mode Backdrop Overlay */}
+        <AnimatePresence>
+          {isTheaterMode && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              onClick={() => setIsTheaterMode(false)}
+              aria-label="Exit theater mode"
+              className="fixed inset-0 z-40 cursor-pointer bg-black/85 backdrop-blur-sm"
+            />
+          )}
+        </AnimatePresence>
 
-      {/* 1. Top Bar: Breadcrumb + Exam Tags + Complete Checkbox + Theater Toggle */}
-      <header className="glass-card rounded-2xl p-4 sm:p-5">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="space-y-2">
-            {/* Breadcrumb */}
-            <nav
-              aria-label="Breadcrumb"
-              className="flex flex-wrap items-center gap-1.5 text-xs text-[var(--text-secondary)]"
-            >
-              <Link
-                href="/"
-                className="inline-flex items-center gap-1 transition-colors hover:text-[var(--text-primary)]"
+        {/* 1. Top Bar: Breadcrumb + Exam Tags + Complete Checkbox + Reading Focus + Theater Toggle */}
+        <header className="glass-card rounded-2xl p-4 sm:p-5">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div className="space-y-2">
+              {/* Breadcrumb */}
+              <nav
+                aria-label="Breadcrumb"
+                className="flex flex-wrap items-center gap-1.5 text-xs text-[var(--text-secondary)]"
               >
-                <Home className="h-3.5 w-3.5" />
-                <span>Home</span>
-              </Link>
-              <ChevronRight className="h-3.5 w-3.5 text-[var(--text-tertiary)]" />
-              <Link
-                href={`/${year}`}
-                className="transition-colors hover:text-[var(--text-primary)]"
-              >
-                {yearMeta?.name ?? deslugify(year)}
-              </Link>
-              <ChevronRight className="h-3.5 w-3.5 text-[var(--text-tertiary)]" />
-              <Link
-                href={`/${year}/${department}`}
-                className="transition-colors hover:text-[var(--text-primary)]"
-              >
-                {departmentMeta?.shortName ??
-                  (department === 'common' ? 'Common' : deslugify(department))}
-              </Link>
-              <ChevronRight className="h-3.5 w-3.5 text-[var(--text-tertiary)]" />
-              <Link
-                href={`/${year}/${department}/${subject}`}
-                className="font-medium text-indigo-300 transition-colors hover:text-indigo-200"
-              >
-                {subjectData.code}
-              </Link>
-              <ChevronRight className="h-3.5 w-3.5 text-[var(--text-tertiary)]" />
-              <span className="truncate font-semibold text-[var(--text-primary)]">
-                {topicData.title}
-              </span>
-            </nav>
+                <Link
+                  href="/"
+                  className="inline-flex items-center gap-1 transition-colors hover:text-[var(--text-primary)]"
+                >
+                  <Home className="h-3.5 w-3.5" />
+                  <span>Home</span>
+                </Link>
+                <ChevronRight className="h-3.5 w-3.5 text-[var(--text-tertiary)]" />
+                <Link
+                  href={`/${year}`}
+                  className="transition-colors hover:text-[var(--text-primary)]"
+                >
+                  {yearMeta?.name ?? deslugify(year)}
+                </Link>
+                <ChevronRight className="h-3.5 w-3.5 text-[var(--text-tertiary)]" />
+                <Link
+                  href={`/${year}/${department}`}
+                  className="transition-colors hover:text-[var(--text-primary)]"
+                >
+                  {departmentMeta?.shortName ??
+                    (department === 'common' ? 'Common' : deslugify(department))}
+                </Link>
+                <ChevronRight className="h-3.5 w-3.5 text-[var(--text-tertiary)]" />
+                <Link
+                  href={`/${year}/${department}/${subject}`}
+                  className="font-semibold transition-colors hover:opacity-80"
+                  style={{ color: palette.primary }}
+                >
+                  {subjectData.code}
+                </Link>
+                <ChevronRight className="h-3.5 w-3.5 text-[var(--text-tertiary)]" />
+                <span className="truncate font-semibold text-[var(--text-primary)]">
+                  {topicData.title}
+                </span>
+              </nav>
 
-            {/* Title + Meta */}
-            <div className="flex flex-wrap items-center gap-3">
-              <h1 className="text-xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-2xl">
-                {topicData.title}
-              </h1>
-              <ExamTags tags={topicData.examTags} />
-              {topicData.estimatedTime && (
-                <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border-color)] bg-white/[0.03] px-2.5 py-0.5 text-xs text-[var(--text-secondary)]">
-                  <Clock className="h-3 w-3 text-indigo-400" />
-                  {topicData.estimatedTime} min
-                </span>
-              )}
-              {isComplete && (
-                <span className="inline-flex items-center rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
-                  Completed
-                </span>
-              )}
+              {/* Title + Meta */}
+              <div className="flex flex-wrap items-center gap-3">
+                <h1 className="text-xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-2xl">
+                  {topicData.title}
+                </h1>
+                <ExamTags tags={topicData.examTags} />
+                {topicData.estimatedTime && (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border-color)] bg-white/[0.03] px-2.5 py-0.5 text-xs text-[var(--text-secondary)]">
+                    <Clock className="h-3 w-3" style={{ color: palette.primary }} />
+                    {topicData.estimatedTime} min
+                  </span>
+                )}
+                {isComplete && (
+                  <span className="inline-flex items-center rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
+                    Completed
+                  </span>
+                )}
+              </div>
+            </div>
+
+            {/* Controls */}
+            <div className="flex flex-wrap items-center gap-2.5">
+              <TopicCheckbox
+                topicId={topicData.id}
+                semesterId={semesterId}
+                subjectId={subjectData.id}
+                label="Mark Complete"
+              />
+
+              <ReadingFocusToggle />
+
+              <button
+                type="button"
+                onClick={() => setIsTheaterMode((prev) => !prev)}
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all',
+                  isTheaterMode
+                    ? 'border-indigo-400/50 bg-indigo-500/25 text-indigo-200'
+                    : 'border-[var(--border-color)] bg-white/[0.03] text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--text-primary)]'
+                )}
+              >
+                {isTheaterMode ? (
+                  <>
+                    <Minimize2 className="h-4 w-4" />
+                    <span>Exit Theater</span>
+                  </>
+                ) : (
+                  <>
+                    <Maximize2 className="h-4 w-4" />
+                    <span>Theater Mode</span>
+                  </>
+                )}
+              </button>
             </div>
           </div>
+        </header>
 
-          {/* Controls */}
-          <div className="flex flex-wrap items-center gap-2.5">
-            <TopicCheckbox topicId={topicData.id} label="Mark Complete" />
+        {/* 2. VideoPlayer (Full width; elevated to z-50 in Theater Mode) */}
+        <div className={cn('relative transition-all', isTheaterMode && 'z-50')}>
+          <VideoPlayer
+            videos={topicData.videos}
+            isTheater={isTheaterMode}
+            onTheaterToggle={() => setIsTheaterMode((prev) => !prev)}
+          />
+        </div>
 
+        {/* 3. VideoNotes (Collapsible, below video) */}
+        <VideoNotes topicId={topicData.id} />
+
+        {/* 4. Mobile Sliding-Pill Tab Switcher + Side-by-Side Split Section on Desktop */}
+        <CascadeGroup className="space-y-4">
+          <div
+            role="tablist"
+            aria-label="Workspace panels"
+            className="relative grid grid-cols-2 gap-1.5 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-1.5 lg:hidden"
+          >
             <button
               type="button"
-              onClick={() => setIsTheaterMode((prev) => !prev)}
+              role="tab"
+              aria-selected={mobileTab === 'notes'}
+              onClick={() => setMobileTab('notes')}
               className={cn(
-                'inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all',
-                isTheaterMode
-                  ? 'border-indigo-400/50 bg-indigo-500/25 text-indigo-200'
-                  : 'border-[var(--border-color)] bg-white/[0.03] text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--text-primary)]'
+                'relative z-10 inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors',
+                mobileTab === 'notes'
+                  ? 'text-[var(--text-primary)]'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               )}
             >
-              {isTheaterMode ? (
-                <>
-                  <Minimize2 className="h-4 w-4" />
-                  <span>Exit Theater</span>
-                </>
-              ) : (
-                <>
-                  <Maximize2 className="h-4 w-4" />
-                  <span>Theater Mode</span>
-                </>
+              {mobileTab === 'notes' && (
+                <motion.span
+                  layoutId="mobile-workspace-pill"
+                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                  className="absolute inset-0 -z-10 rounded-xl border border-indigo-500/40 bg-gradient-to-r from-indigo-500/25 to-purple-500/25"
+                />
               )}
+              <BookOpen className="h-4 w-4" />
+              <span>Lecture Notes</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mobileTab === 'problems'}
+              onClick={() => setMobileTab('problems')}
+              className={cn(
+                'relative z-10 inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors',
+                mobileTab === 'problems'
+                  ? 'text-[var(--text-primary)]'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+              )}
+            >
+              {mobileTab === 'problems' && (
+                <motion.span
+                  layoutId="mobile-workspace-pill"
+                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                  className="absolute inset-0 -z-10 rounded-xl border border-purple-500/40 bg-gradient-to-r from-purple-500/25 to-indigo-500/25"
+                />
+              )}
+              <FileCheck2 className="h-4 w-4" />
+              <span>Problems ({topicData.questions.length})</span>
             </button>
           </div>
-        </div>
-      </header>
 
-      {/* 2. VideoPlayer (Full width; elevated to z-50 in Theater Mode) */}
-      <div className={cn('relative transition-all', isTheaterMode && 'z-50')}>
-        <VideoPlayer
-          videos={topicData.videos}
-          isTheater={isTheaterMode}
-          onTheaterToggle={() => setIsTheaterMode((prev) => !prev)}
-        />
-      </div>
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <CascadeItem className={cn(mobileTab === 'notes' ? 'block' : 'hidden lg:block')}>
+              <LectureNotes
+                content={topicData.lectureNotes}
+                subjectCode={subjectData.code}
+              />
+            </CascadeItem>
+            <CascadeItem className={cn(mobileTab === 'problems' ? 'block' : 'hidden lg:block')}>
+              <ProblemSheet
+                questions={topicData.questions}
+                topicId={topicData.id}
+              />
+            </CascadeItem>
+          </div>
+        </CascadeGroup>
 
-      {/* 3. VideoNotes (Collapsible, below video) */}
-      <VideoNotes topicId={topicData.id} />
+        {/* 5. QuickFormulas (Collapsible, bottom) */}
+        <QuickFormulas content={topicData.quickFormulas} />
 
-      {/* 4. Mobile Tab Switcher (hidden on lg+) + Side-by-Side Split Section on Desktop */}
-      <div className="space-y-4">
-        <div
-          role="tablist"
-          aria-label="Workspace panels"
-          className="grid grid-cols-2 gap-2 rounded-2xl border border-[var(--border-color)] bg-[var(--bg-secondary)] p-1.5 lg:hidden"
+        {/* 6. Previous / Next Topic Navigation */}
+        <nav
+          aria-label="Topic navigation"
+          className="flex flex-col gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between"
         >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mobileTab === 'notes'}
-            onClick={() => setMobileTab('notes')}
-            className={cn(
-              'inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all',
-              mobileTab === 'notes'
-                ? 'bg-gradient-to-r from-indigo-500/25 to-purple-500/25 text-indigo-300 border border-indigo-500/35'
-                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-            )}
-          >
-            <BookOpen className="h-4 w-4" />
-            <span>Lecture Notes</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mobileTab === 'problems'}
-            onClick={() => setMobileTab('problems')}
-            className={cn(
-              'inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all',
-              mobileTab === 'problems'
-                ? 'bg-gradient-to-r from-purple-500/25 to-indigo-500/25 text-purple-300 border border-purple-500/35'
-                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-            )}
-          >
-            <FileCheck2 className="h-4 w-4" />
-            <span>Problems ({topicData.questions.length})</span>
-          </button>
-        </div>
+          {prevTopic ? (
+            <Link
+              href={`/${year}/${department}/${subject}/${prevTopic.id}`}
+              onClick={() => triggerWarpBurst()}
+              className="glass-card group flex items-center gap-3 rounded-2xl px-5 py-4 transition-all hover:border-indigo-500/40"
+            >
+              <ArrowLeft
+                className="h-4 w-4 shrink-0 transition-transform group-hover:-translate-x-1"
+                style={{ color: palette.primary }}
+              />
+              <div className="min-w-0">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">
+                  ← Previous Topic
+                </p>
+                <p className="truncate text-sm font-bold text-[var(--text-primary)]">
+                  {prevTopic.title}
+                </p>
+              </div>
+            </Link>
+          ) : (
+            <div />
+          )}
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <div className={cn(mobileTab === 'notes' ? 'block' : 'hidden lg:block')}>
-            <LectureNotes
-              content={topicData.lectureNotes}
-              subjectCode={subjectData.code}
-            />
-          </div>
-          <div className={cn(mobileTab === 'problems' ? 'block' : 'hidden lg:block')}>
-            <ProblemSheet
-              questions={topicData.questions}
-              topicId={topicData.id}
-            />
-          </div>
-        </div>
+          {nextTopic ? (
+            <Link
+              href={`/${year}/${department}/${subject}/${nextTopic.id}`}
+              onClick={() => triggerWarpBurst()}
+              className="glass-card group flex items-center justify-end gap-3 rounded-2xl px-5 py-4 text-right transition-all hover:border-purple-500/40"
+            >
+              <div className="min-w-0">
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">
+                  Next Topic →
+                </p>
+                <p className="truncate text-sm font-bold text-[var(--text-primary)]">
+                  {nextTopic.title}
+                </p>
+              </div>
+              <ArrowRight
+                className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1"
+                style={{ color: palette.secondary }}
+              />
+            </Link>
+          ) : (
+            <Link
+              href={`/${year}/${department}/${subject}`}
+              onClick={() => triggerWarpBurst()}
+              className="glass-card group flex items-center justify-end gap-3 rounded-2xl px-5 py-4 text-right transition-all hover:border-emerald-500/40"
+            >
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">
+                  Subject Complete
+                </p>
+                <p className="text-sm font-bold text-[var(--text-primary)]">
+                  Back to {subjectData.code} Overview →
+                </p>
+              </div>
+            </Link>
+          )}
+        </nav>
       </div>
-
-      {/* 5. QuickFormulas (Collapsible, bottom) */}
-      <QuickFormulas content={topicData.quickFormulas} />
-
-      {/* 6. Previous / Next Topic Navigation */}
-      <nav
-        aria-label="Topic navigation"
-        className="flex flex-col gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between"
-      >
-        {prevTopic ? (
-          <Link
-            href={`/${year}/${department}/${subject}/${prevTopic.id}`}
-            className="glass-card group flex items-center gap-3 rounded-2xl px-5 py-4 transition-all hover:border-indigo-500/40"
-          >
-            <ArrowLeft className="h-4 w-4 shrink-0 text-indigo-400 transition-transform group-hover:-translate-x-1" />
-            <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">
-                ← Previous Topic
-              </p>
-              <p className="truncate text-sm font-bold text-[var(--text-primary)]">
-                {prevTopic.title}
-              </p>
-            </div>
-          </Link>
-        ) : (
-          <div />
-        )}
-
-        {nextTopic ? (
-          <Link
-            href={`/${year}/${department}/${subject}/${nextTopic.id}`}
-            className="glass-card group flex items-center justify-end gap-3 rounded-2xl px-5 py-4 text-right transition-all hover:border-purple-500/40"
-          >
-            <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-tertiary)]">
-                Next Topic →
-              </p>
-              <p className="truncate text-sm font-bold text-[var(--text-primary)]">
-                {nextTopic.title}
-              </p>
-            </div>
-            <ArrowRight className="h-4 w-4 shrink-0 text-purple-400 transition-transform group-hover:translate-x-1" />
-          </Link>
-        ) : (
-          <Link
-            href={`/${year}/${department}/${subject}`}
-            className="glass-card group flex items-center justify-end gap-3 rounded-2xl px-5 py-4 text-right transition-all hover:border-emerald-500/40"
-          >
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">
-                Subject Complete
-              </p>
-              <p className="text-sm font-bold text-[var(--text-primary)]">
-                Back to {subjectData.code} Overview →
-              </p>
-            </div>
-          </Link>
-        )}
-      </nav>
-    </div>
+    </SectionEntrance>
   );
 }

@@ -4,6 +4,8 @@ import './globals.css';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { SearchProvider } from '@/components/search/SearchProvider';
+import { SpatialProvider } from '@/components/spatial/SpatialContext';
+import { SpatialAuroraCanvas } from '@/components/spatial/SpatialAuroraCanvas';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 const jetbrains = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono' });
@@ -21,12 +23,15 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" data-theme="dark" className="dark">
-      <body className={`${inter.variable} ${jetbrains.variable} font-sans`}>
-        <SearchProvider>
-          <Navbar />
-          <main className="pt-16 min-h-screen">{children}</main>
-          <Footer />
-        </SearchProvider>
+      <body className={`${inter.variable} ${jetbrains.variable} font-sans relative`}>
+        <SpatialProvider>
+          <SpatialAuroraCanvas />
+          <SearchProvider>
+            <Navbar />
+            <main className="relative z-10 pt-16 min-h-screen">{children}</main>
+            <Footer />
+          </SearchProvider>
+        </SpatialProvider>
       </body>
     </html>
   );

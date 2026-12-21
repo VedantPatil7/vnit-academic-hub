@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { motion } from 'framer-motion';
@@ -19,22 +20,23 @@ import {
   Zap,
   type LucideIcon,
 } from 'lucide-react';
-import { cn } from '@/lib/utils';
 import { Breadcrumb } from '@/components/layout/Breadcrumb';
 import { getAcademicYear } from '@/data/years';
 import { departments } from '@/data/departments';
+import { useSpatial } from '@/components/spatial/SpatialContext';
+import { SpatialCard } from '@/components/spatial/SpatialCard';
 
 const iconMap: Record<string, LucideIcon> = {
-  Monitor: Monitor,
-  Brain: Brain,
-  Radio: Radio,
-  Zap: Zap,
-  Cog: Cog,
-  Building2: Building2,
-  FlaskConical: FlaskConical,
-  Gem: Gem,
-  Mountain: Mountain,
-  Landmark: Landmark,
+  Monitor,
+  Brain,
+  Radio,
+  Zap,
+  Cog,
+  Building2,
+  FlaskConical,
+  Gem,
+  Mountain,
+  Landmark,
 };
 
 const containerVariants = {
@@ -60,6 +62,11 @@ export default function YearPage() {
   const params = useParams<{ year: string }>();
   const yearSlug = params?.year ?? '';
   const academicYear = getAcademicYear(yearSlug);
+  const { setActiveSubjectKey, triggerWarpBurst, prefersReducedMotion } = useSpatial();
+
+  useEffect(() => {
+    setActiveSubjectKey(null);
+  }, [setActiveSubjectKey]);
 
   if (!academicYear) {
     return (
@@ -84,7 +91,7 @@ export default function YearPage() {
 
   return (
     <motion.div
-      initial={{ opacity: 0 }}
+      initial={prefersReducedMotion ? false : { opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.35 }}
       className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8"
@@ -98,7 +105,7 @@ export default function YearPage() {
 
       {/* Year Header */}
       <motion.div
-        initial={{ opacity: 0, y: 12 }}
+        initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
         className="space-y-3"
@@ -122,7 +129,7 @@ export default function YearPage() {
       {/* 1st Year Common Curriculum Banner */}
       {academicYear.number === 1 && (
         <motion.div
-          initial={{ opacity: 0, y: 10 }}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, delay: 0.1 }}
           className="glass-card border-indigo-500/30 bg-indigo-500/5 p-4 sm:p-5 flex items-start sm:items-center gap-3.5"
@@ -145,7 +152,7 @@ export default function YearPage() {
       {/* 5th Year B.Arch Banner */}
       {academicYear.number === 5 && (
         <motion.div
-          initial={{ opacity: 0, y: 10 }}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, delay: 0.1 }}
           className="glass-card border-fuchsia-500/30 bg-fuchsia-500/5 p-4 sm:p-5 flex items-start sm:items-center gap-3.5"
@@ -167,7 +174,7 @@ export default function YearPage() {
       {/* Department Bento Grid */}
       <motion.div
         variants={containerVariants}
-        initial="hidden"
+        initial={prefersReducedMotion ? false : 'hidden'}
         animate="visible"
         className="bento-grid"
       >
@@ -178,68 +185,64 @@ export default function YearPage() {
           const IconComponent = iconMap[dept.icon] || GraduationCap;
 
           return (
-            <motion.div
-              key={dept.id}
-              variants={cardVariants}
-              whileHover={{ y: -4 }}
-              transition={{ type: 'spring', stiffness: 320, damping: 25 }}
-            >
+            <motion.div key={dept.id} variants={cardVariants} className="h-full">
               <Link
                 href={`/${academicYear.slug}/${dept.id}`}
-                className="glass-card group flex flex-col justify-between h-full p-6 transition-all"
+                onClick={() => triggerWarpBurst()}
+                className="block h-full"
               >
-                {/* Top Color Accent Bar */}
-                <div
-                  className={cn(
-                    'absolute inset-x-0 top-0 h-1 bg-gradient-to-r opacity-80 group-hover:opacity-100 transition-opacity',
-                    dept.gradient
-                  )}
-                />
+                <SpatialCard
+                  accentColor={dept.color}
+                  secondaryColor={dept.color}
+                  className="group p-6 flex flex-col justify-between"
+                >
+                  <div className="flex flex-col justify-between h-full">
+                    <div className="space-y-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <div
+                          className="w-11 h-11 rounded-xl flex items-center justify-center border shrink-0 transition-transform group-hover:scale-105"
+                          style={{
+                            backgroundColor: `${dept.color}18`,
+                            borderColor: `${dept.color}40`,
+                            color: dept.color,
+                          }}
+                        >
+                          <IconComponent className="w-5 h-5" />
+                        </div>
 
-                <div className="space-y-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div
-                      className="w-11 h-11 rounded-xl flex items-center justify-center border shrink-0 transition-transform group-hover:scale-105"
-                      style={{
-                        backgroundColor: `${dept.color}18`,
-                        borderColor: `${dept.color}40`,
-                        color: dept.color,
-                      }}
-                    >
-                      <IconComponent className="w-5 h-5" />
+                        <span
+                          className="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold border"
+                          style={{
+                            backgroundColor: `${dept.color}14`,
+                            borderColor: `${dept.color}30`,
+                            color: dept.color,
+                          }}
+                        >
+                          {dept.shortName}
+                        </span>
+                      </div>
+
+                      <div>
+                        <h2 className="text-lg font-bold text-text-primary transition-colors">
+                          {dept.name}
+                        </h2>
+                        <p className="mt-1.5 text-sm text-text-secondary leading-relaxed">
+                          {dept.description}
+                        </p>
+                      </div>
                     </div>
 
-                    <span
-                      className="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold border"
-                      style={{
-                        backgroundColor: `${dept.color}14`,
-                        borderColor: `${dept.color}30`,
-                        color: dept.color,
-                      }}
-                    >
-                      {dept.shortName}
-                    </span>
+                    <div className="mt-6 pt-4 border-t border-border/70 flex items-center justify-between text-xs text-text-tertiary">
+                      <span className="font-mono">
+                        {dept.totalCredits} Credits &bull; {dept.years} Yrs
+                      </span>
+                      <span className="inline-flex items-center gap-1 font-medium text-text-secondary group-hover:text-text-primary transition-colors">
+                        <span>Open</span>
+                        <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                      </span>
+                    </div>
                   </div>
-
-                  <div>
-                    <h2 className="text-lg font-bold text-text-primary group-hover:text-white transition-colors">
-                      {dept.name}
-                    </h2>
-                    <p className="mt-1.5 text-sm text-text-secondary leading-relaxed">
-                      {dept.description}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="mt-6 pt-4 border-t border-border/70 flex items-center justify-between text-xs text-text-tertiary">
-                  <span className="font-mono">
-                    {dept.totalCredits} Credits &bull; {dept.years} Yrs
-                  </span>
-                  <span className="inline-flex items-center gap-1 font-medium text-text-secondary group-hover:text-text-primary transition-colors">
-                    <span>Open</span>
-                    <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-                  </span>
-                </div>
+                </SpatialCard>
               </Link>
             </motion.div>
           );

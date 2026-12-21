@@ -85,7 +85,7 @@ export function ProblemSheet({ questions, topicId }: ProblemSheetProps) {
   };
 
   return (
-    <section className="glass-card flex h-full flex-col rounded-2xl p-5 sm:p-6">
+    <section className="glass-card reading-surface flex h-full flex-col rounded-2xl p-5 sm:p-6">
       {/* Header */}
       <div className="mb-4 space-y-3 border-b border-[var(--border-color)] pb-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -128,7 +128,7 @@ export function ProblemSheet({ questions, topicId }: ProblemSheetProps) {
                 className={cn(
                   'rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-all',
                   isActive
-                    ? 'border-indigo-500/40 bg-gradient-to-r from-indigo-500/20 to-purple-500/20 text-indigo-300'
+                    ? 'border-indigo-500/40 bg-gradient-to-r from-indigo-500/20 to-purple-500/20 text-indigo-700 dark:text-indigo-300'
                     : 'border-[var(--border-color)] bg-white/[0.02] text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--text-primary)]'
                 )}
               >
@@ -287,8 +287,8 @@ export function ProblemSheet({ questions, topicId }: ProblemSheetProps) {
                       transition={{ duration: 0.22, ease: 'easeInOut' }}
                       className="overflow-hidden"
                     >
-                      <div className="mt-3 rounded-xl border border-amber-500/25 bg-amber-500/[0.07] p-3 text-xs leading-relaxed text-amber-100/90">
-                        <p className="mb-1 font-semibold text-amber-300">Hint</p>
+                      <div className="mt-3 rounded-xl border border-amber-500/25 bg-amber-500/[0.08] p-3 text-xs leading-relaxed text-amber-950 dark:text-amber-100/90">
+                        <p className="mb-1 font-semibold text-amber-700 dark:text-amber-300">Hint</p>
                         <ReactMarkdown
                           remarkPlugins={[remarkMath]}
                           rehypePlugins={[rehypeKatex]}
@@ -310,8 +310,8 @@ export function ProblemSheet({ questions, topicId }: ProblemSheetProps) {
                       transition={{ duration: 0.25, ease: 'easeInOut' }}
                       className="overflow-hidden"
                     >
-                      <div className="mt-3 rounded-xl border border-indigo-500/25 bg-indigo-500/[0.07] p-3.5 text-xs leading-relaxed text-[var(--text-primary)]/90">
-                        <p className="mb-1.5 font-semibold text-indigo-300">
+                      <div className="mt-3 rounded-xl border border-indigo-500/25 bg-indigo-500/[0.07] p-3.5 text-xs leading-relaxed text-[var(--text-primary)]/95">
+                        <p className="mb-1.5 font-semibold text-indigo-700 dark:text-indigo-300">
                           Step-by-Step Solution
                         </p>
                         <ReactMarkdown
