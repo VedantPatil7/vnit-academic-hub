@@ -28,8 +28,10 @@ export default function RootLayout({
           <SpatialAuroraCanvas />
           <SearchProvider>
             <Navbar />
-            <main className="relative z-10 pt-16 min-h-screen">{children}</main>
-            <Footer />
+            <main className="relative z-10 pt-16 min-h-screen bg-transparent">{children}</main>
+            <div className="relative z-10">
+              <Footer />
+            </div>
           </SearchProvider>
         </SpatialProvider>
       </body>

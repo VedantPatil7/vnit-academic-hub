@@ -36,17 +36,17 @@ export function SectionEntrance({
 
   return (
     <div style={{ perspective: 1200 }} className={cn('relative', className)}>
-      {/* Brief luminous light-scan sweep on section open */}
+      {/* Brief luminous light-scan sweep on section open tinted in subject's gemstone color */}
       {!scanDone && (
         <motion.div
           key={`scan-${sectionKey}`}
           aria-hidden="true"
-          initial={{ opacity: 0.9, y: '-20%' }}
+          initial={{ opacity: 0.95, y: '-20%' }}
           animate={{ opacity: 0, y: '120%' }}
-          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          className="pointer-events-none fixed inset-x-0 top-0 z-30 h-32"
+          transition={{ duration: 0.68, ease: [0.22, 1, 0.36, 1] }}
+          className="pointer-events-none fixed inset-x-0 top-0 z-30 h-40"
           style={{
-            background: `linear-gradient(180deg, transparent, ${activePalette.primary}26 50%, transparent)`,
+            background: `linear-gradient(180deg, transparent, ${activePalette.primary}40 48%, ${activePalette.secondary}28 65%, transparent)`,
           }}
         />
       )}

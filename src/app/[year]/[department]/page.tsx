@@ -15,7 +15,6 @@ import {
   cn,
   formatCredits,
   formatLTP,
-  getSubjectTypeColor,
   getSubjectTypeLabel,
 } from '@/lib/utils';
 import { CURRICULUM_SCHEMES } from '@/lib/constants';
@@ -374,9 +373,9 @@ export default function DepartmentPage() {
                 animate="visible"
                 className="bento-grid"
               >
-                {activeSubjects.map((subj) => {
+                {activeSubjects.map((subj, idx) => {
                   const subjStats = getSubjectStats(subj);
-                  const palette = getSubjectPalette(subj.id);
+                  const palette = getSubjectPalette(subj.id, idx);
 
                   return (
                     <motion.div
@@ -396,35 +395,34 @@ export default function DepartmentPage() {
                         <SpatialCard
                           accentColor={palette.primary}
                           secondaryColor={palette.secondary}
+                          primaryRgb={palette.primaryRgb}
+                          secondaryRgb={palette.secondaryRgb}
                           className="group p-5 flex flex-col justify-between"
                         >
-                          <div className="flex flex-col justify-between h-full">
+                          <div
+                            className="flex flex-col justify-between h-full crystal-text-shadow"
+                            style={{ transformStyle: 'preserve-3d' }}
+                          >
                             <div className="space-y-3.5">
-                              {/* Top Badges: Code + Type */}
-                              <div className="flex items-center justify-between gap-2">
-                                <span
-                                  className="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold border"
-                                  style={{
-                                    backgroundColor: `${palette.primary}18`,
-                                    borderColor: `${palette.primary}40`,
-                                    color: palette.primary,
-                                  }}
-                                >
+                              {/* Top Badges: Code + Type floating at Z=35px */}
+                              <div
+                                className="flex items-center justify-between gap-2"
+                                style={{ transform: 'translateZ(35px)' }}
+                              >
+                                <span className="px-2.5 py-1 rounded-lg text-xs font-mono font-bold border border-white/30 bg-white/15 text-white backdrop-blur-md">
                                   {subj.code}
                                 </span>
-                                <span
-                                  className={cn(
-                                    'px-2.5 py-0.5 rounded-full text-[11px] font-medium border',
-                                    getSubjectTypeColor(subj.type)
-                                  )}
-                                >
+                                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium border border-white/25 bg-black/20 text-white/90 backdrop-blur-md">
                                   {subj.type} &bull; {getSubjectTypeLabel(subj.type)}
                                 </span>
                               </div>
 
-                              {/* Subject Name + Live SVG Progress Ring */}
-                              <div className="flex items-start justify-between gap-3">
-                                <h3 className="text-base font-bold text-text-primary transition-colors leading-snug">
+                              {/* Subject Name floating at Z=26px + Glowing Ring */}
+                              <div
+                                className="flex items-start justify-between gap-3"
+                                style={{ transform: 'translateZ(26px)' }}
+                              >
+                                <h3 className="text-base font-bold text-white leading-snug">
                                   {subj.name}
                                 </h3>
                                 {subj.topics.length > 0 && (
@@ -432,54 +430,55 @@ export default function DepartmentPage() {
                                     value={subjStats.percentage}
                                     size={46}
                                     strokeWidth={4}
-                                    primaryColor={palette.primary}
+                                    primaryColor="#FFFFFF"
                                     secondaryColor={palette.secondary}
+                                    textClassName="text-white"
                                   />
                                 )}
                               </div>
                             </div>
 
-                            <div className="mt-5 space-y-3">
-                              {/* Subject-wise linear progress bar */}
+                            {/* Progress Bar + Metadata Footer floating at Z=18px */}
+                            <div
+                              className="mt-5 space-y-3"
+                              style={{ transform: 'translateZ(18px)' }}
+                            >
                               {subj.topics.length > 0 && (
-                                <div className="space-y-1">
+                                <div className="space-y-1.5">
                                   <div className="flex items-center justify-between text-[11px]">
-                                    <span className="text-text-tertiary">
+                                    <span className="text-white/85 font-medium">
                                       {subjStats.completed}/{subjStats.total} Topics
                                     </span>
-                                    <span
-                                      className="font-mono font-semibold"
-                                      style={{ color: palette.primary }}
-                                    >
+                                    <span className="font-mono font-bold text-white">
                                       {subjStats.percentage}%
                                     </span>
                                   </div>
-                                  <div className="h-1.5 rounded-full bg-bg-tertiary overflow-hidden">
+                                  <div className="h-2 rounded-full bg-black/25 overflow-hidden border border-white/20">
                                     <div
                                       className="h-full rounded-full transition-all duration-500"
                                       style={{
                                         width: `${subjStats.percentage}%`,
-                                        backgroundImage: `linear-gradient(90deg, ${palette.primary}, ${palette.secondary})`,
+                                        backgroundImage: `linear-gradient(90deg, #ffffff, ${palette.secondary})`,
+                                        boxShadow:
+                                          subjStats.percentage > 0
+                                            ? `0 0 10px ${palette.secondary}`
+                                            : undefined,
                                       }}
                                     />
                                   </div>
                                 </div>
                               )}
 
-                              {/* Metadata footer */}
-                              <div className="pt-3 border-t border-border/70 flex items-center justify-between text-xs text-text-secondary">
-                                <div className="flex items-center gap-3 font-mono text-text-tertiary">
-                                  <span className="text-text-secondary font-semibold">
+                              <div className="pt-3 border-t border-white/20 flex items-center justify-between text-xs text-white/90">
+                                <div className="flex items-center gap-3 font-mono text-white/85">
+                                  <span className="text-white font-semibold">
                                     {formatCredits(subj.credits)}
                                   </span>
                                   <span>{formatLTP(subj.ltp)}</span>
                                 </div>
 
-                                <div className="inline-flex items-center gap-1.5 text-text-secondary group-hover:text-text-primary transition-colors">
-                                  <Layers
-                                    className="w-3.5 h-3.5"
-                                    style={{ color: palette.primary }}
-                                  />
+                                <div className="inline-flex items-center gap-1.5 text-white/90 group-hover:text-white transition-colors">
+                                  <Layers className="w-3.5 h-3.5 text-white" />
                                   <span>{subj.topics.length} topics</span>
                                   <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                                 </div>

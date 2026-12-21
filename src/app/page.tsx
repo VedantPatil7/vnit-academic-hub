@@ -17,7 +17,7 @@ import { departments } from '@/data/departments';
 import { useSpatial } from '@/components/spatial/SpatialContext';
 import { SpatialCard } from '@/components/spatial/SpatialCard';
 import { AutoColorDriftToggle } from '@/components/spatial/SpatialControls';
-import { getSubjectPalette } from '@/lib/subject-palette';
+import { GEMSTONE_SCHEMES, getSubjectPalette } from '@/lib/subject-palette';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -57,14 +57,6 @@ const stats = [
     icon: Layers,
     accent: 'from-cyan-500/20 to-teal-500/20 text-cyan-400 border-cyan-500/30',
   },
-];
-
-const yearAccents = [
-  { primary: '#6366f1', secondary: '#38bdf8' },
-  { primary: '#a855f7', secondary: '#ec4899' },
-  { primary: '#06b6d4', secondary: '#10b981' },
-  { primary: '#f59e0b', secondary: '#ef4444' },
-  { primary: '#d946ef', secondary: '#8b5cf6' },
 ];
 
 const yearDescriptions = [
@@ -209,7 +201,7 @@ export default function HomePage() {
           className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-5"
         >
           {academicYears.map((year, idx) => {
-            const accent = yearAccents[idx % yearAccents.length];
+            const gem = GEMSTONE_SCHEMES[idx % GEMSTONE_SCHEMES.length];
             return (
               <motion.div key={year.id} variants={itemVariants} className="h-full">
                 <Link
@@ -218,32 +210,43 @@ export default function HomePage() {
                   className="block h-full"
                 >
                   <SpatialCard
-                    accentColor={accent.primary}
-                    secondaryColor={accent.secondary}
+                    accentColor={gem.primary}
+                    secondaryColor={gem.secondary}
+                    primaryRgb={gem.primaryRgb}
+                    secondaryRgb={gem.secondaryRgb}
                     className="group p-6 flex flex-col justify-between"
                   >
-                    <div className="flex flex-col justify-between h-full">
+                    <div
+                      className="flex flex-col justify-between h-full crystal-text-shadow"
+                      style={{ transformStyle: 'preserve-3d' }}
+                    >
                       <div className="space-y-4">
-                        <div className="flex items-center justify-between">
-                          <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-bg-tertiary/90 border border-border text-text-secondary">
+                        <div
+                          className="flex items-center justify-between"
+                          style={{ transform: 'translateZ(35px)' }}
+                        >
+                          <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-white/15 border border-white/25 text-white backdrop-blur-md">
                             Semesters {year.semesters[0]} &amp; {year.semesters[1]}
                           </span>
-                          <span className="text-xs font-mono text-text-tertiary">
+                          <span className="text-xs font-mono text-white/80">
                             0{year.number}
                           </span>
                         </div>
 
-                        <div>
-                          <h3 className="text-xl font-bold text-text-primary group-hover:gradient-text transition-all">
+                        <div style={{ transform: 'translateZ(26px)' }}>
+                          <h3 className="text-xl font-bold text-white">
                             {year.name}
                           </h3>
-                          <p className="mt-2 text-sm text-text-secondary leading-relaxed">
+                          <p className="mt-2 text-sm text-white/85 leading-relaxed">
                             {yearDescriptions[idx]}
                           </p>
                         </div>
                       </div>
 
-                      <div className="mt-6 pt-4 border-t border-border/70 flex items-center justify-between text-xs font-medium text-text-secondary group-hover:text-text-primary transition-colors">
+                      <div
+                        className="mt-6 pt-4 border-t border-white/20 flex items-center justify-between text-xs font-medium text-white/90 group-hover:text-white transition-colors"
+                        style={{ transform: 'translateZ(18px)' }}
+                      >
                         <span>View departments</span>
                         <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                       </div>

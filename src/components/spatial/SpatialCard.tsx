@@ -1,8 +1,15 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
+import {
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+  useSpring,
+  useTransform,
+} from 'framer-motion';
 import { cn } from '@/lib/utils';
+import { hexToRgbTuple } from '@/lib/subject-palette';
 import { useSpatial } from './SpatialContext';
 
 export interface SpatialCardProps {
@@ -10,6 +17,8 @@ export interface SpatialCardProps {
   className?: string;
   accentColor?: string;
   secondaryColor?: string;
+  primaryRgb?: [number, number, number];
+  secondaryRgb?: [number, number, number];
   enableTilt?: boolean;
   onClick?: () => void;
 }
@@ -17,8 +26,10 @@ export interface SpatialCardProps {
 export function SpatialCard({
   children,
   className,
-  accentColor,
-  secondaryColor,
+  accentColor = '#3B82F6',
+  secondaryColor = '#06B6D4',
+  primaryRgb,
+  secondaryRgb,
   enableTilt = true,
   onClick,
 }: SpatialCardProps) {
@@ -27,19 +38,19 @@ export function SpatialCard({
   const [canTilt, setCanTilt] = useState(false);
   const [hovered, setHovered] = useState(false);
 
-  const mouseX = useMotionValue(0.5);
-  const mouseY = useMotionValue(0.5);
+  const mouseX = useMotionValue(50);
+  const mouseY = useMotionValue(50);
 
-  const rotateX = useSpring(useTransform(mouseY, [0, 1], [6, -6]), {
-    stiffness: 280,
-    damping: 26,
+  const rotateX = useSpring(useTransform(mouseY, [0, 100], [10, -10]), {
+    stiffness: 260,
+    damping: 24,
   });
-  const rotateY = useSpring(useTransform(mouseX, [0, 1], [-6, 6]), {
-    stiffness: 280,
-    damping: 26,
+  const rotateY = useSpring(useTransform(mouseX, [0, 100], [-10, 10]), {
+    stiffness: 260,
+    damping: 24,
   });
-  const sheenX = useTransform(mouseX, [0, 1], ['0%', '100%']);
-  const sheenY = useTransform(mouseY, [0, 1], ['0%', '100%']);
+
+  const specularBg = useMotionTemplate`radial-gradient(360px circle at ${mouseX}% ${mouseY}%, rgba(255, 255, 255, 0.28), transparent 65%)`;
 
   useEffect(() => {
     const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -49,23 +60,27 @@ export function SpatialCard({
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!canTilt || !cardRef.current) return;
     const rect = cardRef.current.getBoundingClientRect();
-    const x = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-    const y = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+    const x = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+    const y = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
     mouseX.set(x);
     mouseY.set(y);
   };
 
   const handleMouseLeave = () => {
     setHovered(false);
-    mouseX.set(0.5);
-    mouseY.set(0.5);
+    mouseX.set(50);
+    mouseY.set(50);
   };
 
-  const glowColor = accentColor || 'var(--primary)';
-  const glowSecondary = secondaryColor || 'var(--secondary)';
+  const [r, g, b] = primaryRgb ?? hexToRgbTuple(accentColor);
+  const [r2, g2, b2] = secondaryRgb ?? hexToRgbTuple(secondaryColor);
+
+  const crystalShadow = hovered
+    ? `inset 0 1.5px 1px rgba(255, 255, 255, 0.55), inset 1px 0 0 rgba(255, 255, 255, 0.28), 0 8px 0 rgba(${r}, ${g}, ${b}, 0.36), 0 24px 50px -10px rgba(${r}, ${g}, ${b}, 0.62)`
+    : `inset 0 1.5px 1px rgba(255, 255, 255, 0.45), inset 1px 0 0 rgba(255, 255, 255, 0.22), 0 6px 0 rgba(${r}, ${g}, ${b}, 0.32), 0 18px 40px -10px rgba(${r}, ${g}, ${b}, 0.45)`;
 
   return (
-    <div style={{ perspective: canTilt ? 1000 : undefined }} className="h-full">
+    <div style={{ perspective: '1000px' }} className="h-full">
       <motion.div
         ref={cardRef}
         onClick={onClick}
@@ -75,40 +90,49 @@ export function SpatialCard({
         style={{
           rotateX: canTilt ? rotateX : 0,
           rotateY: canTilt ? rotateY : 0,
-          transformStyle: canTilt ? 'preserve-3d' : undefined,
-          boxShadow: hovered
-            ? `0 18px 42px -14px ${glowColor}45, 0 0 0 1px ${glowColor}40`
-            : undefined,
+          transformStyle: 'preserve-3d',
+          background: `linear-gradient(135deg, rgba(${r}, ${g}, ${b}, 0.36) 0%, rgba(${r}, ${g}, ${b}, 0.18) 52%, rgba(${r2}, ${g2}, ${b2}, 0.28) 100%)`,
+          backdropFilter: 'blur(22px) saturate(160%)',
+          WebkitBackdropFilter: 'blur(22px) saturate(160%)',
+          border: `1px solid rgba(${r}, ${g}, ${b}, 0.55)`,
+          boxShadow: crystalShadow,
         }}
-        whileHover={prefersReducedMotion ? undefined : { y: -3 }}
-        transition={{ type: 'spring', stiffness: 320, damping: 26 }}
+        whileHover={prefersReducedMotion ? undefined : { y: -4 }}
+        transition={{ type: 'spring', stiffness: 320, damping: 24 }}
         className={cn(
-          'glass-card relative h-full overflow-hidden rounded-2xl border border-white/10 border-t-white/20 backdrop-blur-xl transition-colors duration-300',
+          'crystal-slab relative h-full overflow-hidden rounded-2xl transition-[box-shadow] duration-300',
           className
         )}
       >
-        {/* Top luminous signature hairline */}
+        {/* Subtle Diagonal Glass Reflection Overlay */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-[2px] opacity-80 transition-opacity duration-300 group-hover:opacity-100"
+          className="pointer-events-none absolute inset-0"
           style={{
-            background: `linear-gradient(90deg, ${glowColor}, ${glowSecondary})`,
+            background:
+              'linear-gradient(125deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.05) 34%, transparent 58%)',
           }}
         />
 
-        {/* Specular cursor sheen */}
+        {/* Cursor-tracked Radial Specular Glare */}
         {canTilt && (
           <motion.div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 transition-opacity duration-300"
+            className="pointer-events-none absolute inset-0 transition-opacity duration-200"
             style={{
               opacity: hovered ? 1 : 0,
-              background: `radial-gradient(360px circle at ${sheenX.get()} ${sheenY.get()}, ${glowColor}1f, transparent 70%)`,
+              background: specularBg,
             }}
           />
         )}
 
-        <div className="relative z-10 h-full">{children}</div>
+        {/* Inner 3D Container preserving Z-depth layers */}
+        <div
+          className="relative z-10 h-full"
+          style={{ transformStyle: canTilt ? 'preserve-3d' : undefined }}
+        >
+          {children}
+        </div>
       </motion.div>
     </div>
   );

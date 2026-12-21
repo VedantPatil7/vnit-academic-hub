@@ -11,6 +11,7 @@ interface ProgressRingProps {
   primaryColor?: string;
   secondaryColor?: string;
   showText?: boolean;
+  textClassName?: string;
   className?: string;
 }
 
@@ -21,6 +22,7 @@ export function ProgressRing({
   primaryColor = 'var(--primary)',
   secondaryColor = 'var(--secondary)',
   showText = true,
+  textClassName,
   className,
 }: ProgressRingProps) {
   const gradientId = useId();
@@ -78,7 +80,12 @@ export function ProgressRing({
       </svg>
 
       {showText && (
-        <span className="absolute font-mono text-[11px] font-bold text-[var(--text-primary)]">
+        <span
+          className={cn(
+            'absolute font-mono text-[11px] font-bold text-[var(--text-primary)]',
+            textClassName
+          )}
+        >
           {rounded}%
         </span>
       )}

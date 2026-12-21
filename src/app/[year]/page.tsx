@@ -25,6 +25,7 @@ import { getAcademicYear } from '@/data/years';
 import { departments } from '@/data/departments';
 import { useSpatial } from '@/components/spatial/SpatialContext';
 import { SpatialCard } from '@/components/spatial/SpatialCard';
+import { getGemstoneByIndex } from '@/lib/subject-palette';
 
 const iconMap: Record<string, LucideIcon> = {
   Monitor,
@@ -181,8 +182,9 @@ export default function YearPage() {
         {(academicYear.number === 5
           ? departments.filter((d) => d.years >= 5)
           : departments
-        ).map((dept) => {
+        ).map((dept, idx) => {
           const IconComponent = iconMap[dept.icon] || GraduationCap;
+          const gem = getGemstoneByIndex(idx);
 
           return (
             <motion.div key={dept.id} variants={cardVariants} className="h-full">
@@ -192,51 +194,48 @@ export default function YearPage() {
                 className="block h-full"
               >
                 <SpatialCard
-                  accentColor={dept.color}
-                  secondaryColor={dept.color}
+                  accentColor={gem.primary}
+                  secondaryColor={gem.secondary}
+                  primaryRgb={gem.primaryRgb}
+                  secondaryRgb={gem.secondaryRgb}
                   className="group p-6 flex flex-col justify-between"
                 >
-                  <div className="flex flex-col justify-between h-full">
+                  <div
+                    className="flex flex-col justify-between h-full crystal-text-shadow"
+                    style={{ transformStyle: 'preserve-3d' }}
+                  >
                     <div className="space-y-4">
-                      <div className="flex items-start justify-between gap-3">
-                        <div
-                          className="w-11 h-11 rounded-xl flex items-center justify-center border shrink-0 transition-transform group-hover:scale-105"
-                          style={{
-                            backgroundColor: `${dept.color}18`,
-                            borderColor: `${dept.color}40`,
-                            color: dept.color,
-                          }}
-                        >
+                      <div
+                        className="flex items-start justify-between gap-3"
+                        style={{ transform: 'translateZ(35px)' }}
+                      >
+                        <div className="w-11 h-11 rounded-xl flex items-center justify-center border border-white/30 bg-white/15 text-white shrink-0 transition-transform group-hover:scale-105 backdrop-blur-md">
                           <IconComponent className="w-5 h-5" />
                         </div>
 
-                        <span
-                          className="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold border"
-                          style={{
-                            backgroundColor: `${dept.color}14`,
-                            borderColor: `${dept.color}30`,
-                            color: dept.color,
-                          }}
-                        >
+                        <span className="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold border border-white/25 bg-white/15 text-white backdrop-blur-md">
                           {dept.shortName}
                         </span>
                       </div>
 
-                      <div>
-                        <h2 className="text-lg font-bold text-text-primary transition-colors">
+                      <div style={{ transform: 'translateZ(26px)' }}>
+                        <h2 className="text-lg font-bold text-white">
                           {dept.name}
                         </h2>
-                        <p className="mt-1.5 text-sm text-text-secondary leading-relaxed">
+                        <p className="mt-1.5 text-sm text-white/85 leading-relaxed">
                           {dept.description}
                         </p>
                       </div>
                     </div>
 
-                    <div className="mt-6 pt-4 border-t border-border/70 flex items-center justify-between text-xs text-text-tertiary">
+                    <div
+                      className="mt-6 pt-4 border-t border-white/20 flex items-center justify-between text-xs text-white/85"
+                      style={{ transform: 'translateZ(18px)' }}
+                    >
                       <span className="font-mono">
                         {dept.totalCredits} Credits &bull; {dept.years} Yrs
                       </span>
-                      <span className="inline-flex items-center gap-1 font-medium text-text-secondary group-hover:text-text-primary transition-colors">
+                      <span className="inline-flex items-center gap-1 font-medium text-white">
                         <span>Open</span>
                         <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                       </span>
