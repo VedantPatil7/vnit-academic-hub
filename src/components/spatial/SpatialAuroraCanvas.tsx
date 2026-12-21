@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { useSpatial } from './SpatialContext';
+import { useVisualTheme } from '@/components/theme/VisualThemeContext';
 import { lerpRgbTuple } from '@/lib/subject-palette';
 
 interface Particle3D {
@@ -29,12 +30,18 @@ const OCTA_EDGES: Array<[number, number]> = [
 ];
 
 export function SpatialAuroraCanvas() {
+  const { isAtmospheric } = useVisualTheme();
   const {
     activePalette,
     readingFocusMode,
     warpBurstToken,
     prefersReducedMotion,
   } = useSpatial();
+
+  const isAtmosphericRef = useRef(isAtmospheric);
+  useEffect(() => {
+    isAtmosphericRef.current = isAtmospheric;
+  }, [isAtmospheric]);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const targetPrimaryRef = useRef(activePalette.primaryRgb);
@@ -134,6 +141,14 @@ export function SpatialAuroraCanvas() {
     const drawFrame = (now: number) => {
       const dt = Math.min(48, now - lastTime) / 16.667;
       lastTime = now;
+
+      if (isAtmosphericRef.current) {
+        ctx.clearRect(0, 0, width, height);
+        if (!reducedRef.current) {
+          rafId = window.requestAnimationFrame(drawFrame);
+        }
+        return;
+      }
 
       const isLightMode =
         document.documentElement.getAttribute('data-theme') === 'light';
@@ -392,6 +407,8 @@ export function SpatialAuroraCanvas() {
       document.removeEventListener('mouseleave', handleMouseLeave);
     };
   }, []);
+
+  if (isAtmospheric) return null;
 
   return (
     <div

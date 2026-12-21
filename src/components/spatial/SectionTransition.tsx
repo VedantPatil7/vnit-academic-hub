@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useSpatial } from './SpatialContext';
+import { useVisualTheme } from '@/components/theme/VisualThemeContext';
 import { cn } from '@/lib/utils';
 
 interface SectionEntranceProps {
@@ -21,17 +22,34 @@ export function SectionEntrance({
   className,
 }: SectionEntranceProps) {
   const { triggerWarpBurst, prefersReducedMotion, activePalette } = useSpatial();
+  const { isAtmospheric } = useVisualTheme();
   const [scanDone, setScanDone] = useState(false);
 
   useEffect(() => {
     setScanDone(false);
-    triggerWarpBurst();
+    if (!isAtmospheric) {
+      triggerWarpBurst();
+    }
     const timer = window.setTimeout(() => setScanDone(true), 750);
     return () => window.clearTimeout(timer);
-  }, [sectionKey, triggerWarpBurst]);
+  }, [sectionKey, triggerWarpBurst, isAtmospheric]);
 
   if (prefersReducedMotion) {
     return <div className={className}>{children}</div>;
+  }
+
+  if (isAtmospheric) {
+    return (
+      <motion.div
+        key={`atmo-${sectionKey}`}
+        initial={{ opacity: 0, y: 18 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+        className={cn('relative', className)}
+      >
+        {children}
+      </motion.div>
+    );
   }
 
   return (

@@ -304,9 +304,87 @@ pre {
   background: transparent;
 }
 
+/* ============================================================
+   Atmospheric Framed Glassmorphism Theme Layer
+   ============================================================ */
+.ken-burns-backdrop {
+  animation: ken-burns-zoom 28s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes ken-burns-zoom {
+  0% { transform: scale(1.02); }
+  100% { transform: scale(1.08); }
+}
+
+.atmospheric-mist-layer {
+  background:
+    radial-gradient(ellipse at 25% 30%, rgba(180, 210, 225, 0.08) 0%, transparent 55%),
+    radial-gradient(ellipse at 78% 65%, rgba(150, 190, 210, 0.07) 0%, transparent 60%);
+  animation: mist-drift 24s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes mist-drift {
+  0% { transform: translate3d(-2%, -1%, 0) scale(1); }
+  100% { transform: translate3d(2.5%, 1.5%, 0) scale(1.06); }
+}
+
+.atmospheric-film-grain {
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+[data-visual-theme='atmospheric-glass'] {
+  --bg-primary: #060a0e;
+  --bg-secondary: #0b1116;
+  --bg-tertiary: #121a21;
+  --bg-glass: rgba(12, 18, 24, 0.54);
+  --bg-reading: rgba(10, 15, 20, 0.88);
+  --border-color: rgba(255, 255, 255, 0.14);
+  --border-hover: rgba(255, 255, 255, 0.28);
+  --text-primary: #ffffff;
+  --text-secondary: rgba(226, 238, 245, 0.72);
+  --text-tertiary: rgba(226, 238, 245, 0.48);
+  --primary: #f5a623;
+  --secondary: #e2eef5;
+  --primary-rgb: 245, 166, 35;
+  --secondary-rgb: 226, 238, 245;
+}
+
+[data-visual-theme='atmospheric-glass'] .glass-card {
+  background: rgba(12, 18, 24, 0.54);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 20px 50px rgba(0, 0, 0, 0.42);
+}
+
+[data-visual-theme='atmospheric-glass'] .glass-card::before {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.05) 0%,
+    transparent 55%
+  );
+}
+
+[data-visual-theme='atmospheric-glass'] .gradient-text {
+  background-image: linear-gradient(135deg, #ffffff 0%, rgba(226, 238, 245, 0.72) 100%);
+}
+
+[data-visual-theme='atmospheric-glass'] .reading-surface {
+  background: rgba(10, 15, 20, 0.88);
+  color: #ffffff;
+}
+
 /* Respect reduced motion preferences */
 @media (prefers-reduced-motion: reduce) {
-  .aurora-orb {
+  .aurora-orb,
+  .ken-burns-backdrop,
+  .atmospheric-mist-layer {
     animation: none !important;
   }
   *, *::before, *::after {

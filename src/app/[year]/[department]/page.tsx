@@ -27,6 +27,7 @@ import { useSpatial } from '@/components/spatial/SpatialContext';
 import { SpatialCard } from '@/components/spatial/SpatialCard';
 import { ProgressRing } from '@/components/spatial/ProgressRing';
 import { getSubjectPalette } from '@/lib/subject-palette';
+import { useVisualTheme } from '@/components/theme/VisualThemeContext';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -63,6 +64,7 @@ export default function DepartmentPage() {
   );
 
   const { getSubjectStats, getSemesterStats } = useProgress();
+  const { isAtmospheric } = useVisualTheme();
   const {
     setActiveSubjectKey,
     triggerWarpBurst,
@@ -298,8 +300,8 @@ export default function DepartmentPage() {
               value={activeSemesterStats.percentage}
               size={64}
               strokeWidth={5.5}
-              primaryColor={department.color}
-              secondaryColor="var(--secondary)"
+              primaryColor={isAtmospheric ? '#F5A623' : department.color}
+              secondaryColor={isAtmospheric ? '#FFFFFF' : 'var(--secondary)'}
             />
             <div className="space-y-1">
               <div className="flex items-center gap-2">
@@ -325,7 +327,7 @@ export default function DepartmentPage() {
               <span className="font-medium text-text-secondary">
                 Sem {activeSemester} Progress
               </span>
-              <span className="font-mono font-bold text-text-primary">
+              <span className="font-mono font-bold text-text-primary tabular-nums">
                 {activeSemesterStats.percentage}% • {activeSemesterStats.completed}/{activeSemesterStats.total}
               </span>
             </div>
@@ -336,10 +338,14 @@ export default function DepartmentPage() {
                 transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
                 className="h-full rounded-full"
                 style={{
-                  backgroundImage: `linear-gradient(90deg, ${department.color}, var(--secondary))`,
+                  backgroundImage: isAtmospheric
+                    ? 'linear-gradient(90deg, #F5A623, #FFFFFF)'
+                    : `linear-gradient(90deg, ${department.color}, var(--secondary))`,
                   boxShadow:
                     activeSemesterStats.percentage > 0
-                      ? `0 0 14px ${department.color}80`
+                      ? isAtmospheric
+                        ? '0 0 12px rgba(245, 166, 35, 0.45)'
+                        : `0 0 14px ${department.color}80`
                       : undefined,
                 }}
               />
@@ -375,7 +381,10 @@ export default function DepartmentPage() {
               >
                 {activeSubjects.map((subj, idx) => {
                   const subjStats = getSubjectStats(subj);
-                  const palette = getSubjectPalette(subj.id, idx);
+                  const rawPalette = getSubjectPalette(subj.id, idx);
+                  const palette = isAtmospheric
+                    ? { ...rawPalette, primary: '#F5A623', secondary: '#E2EEF5' }
+                    : rawPalette;
 
                   return (
                     <motion.div

@@ -35,6 +35,7 @@ import { SectionEntrance, CascadeGroup, CascadeItem } from '@/components/spatial
 import { ProgressRing } from '@/components/spatial/ProgressRing';
 import { ReadingFocusToggle } from '@/components/spatial/SpatialControls';
 import { getSubjectPalette } from '@/lib/subject-palette';
+import { useVisualTheme } from '@/components/theme/VisualThemeContext';
 
 export default function SubjectPage() {
   const params = useParams<{
@@ -54,6 +55,7 @@ export default function SubjectPage() {
   const subject = getSubject(effectiveDeptId, subjectId);
 
   const { isTopicComplete, getSubjectStats, progress } = useProgress();
+  const { isAtmospheric } = useVisualTheme();
   const { setActiveSubjectKey, setIsRecedingHub, triggerWarpBurst } = useSpatial();
   const [examFilter, setExamFilter] = useState<'all' | ExamTag>('all');
 
@@ -110,7 +112,14 @@ export default function SubjectPage() {
   }
 
   const semesterId = getSemesterId(subject.semesterNumber);
-  const palette = getSubjectPalette(subject.id);
+  const rawPalette = getSubjectPalette(subject.id);
+  const palette = isAtmospheric
+    ? {
+        ...rawPalette,
+        primary: '#F5A623',
+        secondary: '#FFFFFF',
+      }
+    : rawPalette;
   const subjectStats = getSubjectStats(subject);
   const orderedTopics = [...subject.topics].sort((a, b) => a.order - b.order);
   const filteredTopics =
@@ -133,7 +142,7 @@ export default function SubjectPage() {
               { label: `${subject.code} — ${subject.name}` },
             ]}
           />
-          <ReadingFocusToggle />
+          {!isAtmospheric && <ReadingFocusToggle />}
         </div>
 
         {/* Subject Header with Signature Palette & Live Progress Ring */}

@@ -19,6 +19,7 @@ import {
   groupSearchResults,
 } from '@/lib/search';
 import { useSearch } from './SearchProvider';
+import { useVisualTheme } from '@/components/theme/VisualThemeContext';
 import { cn } from '@/lib/utils';
 
 interface CommandPaletteProps {
@@ -32,6 +33,7 @@ export function CommandPalette({
 }: CommandPaletteProps) {
   const router = useRouter();
   const searchContext = useSearch();
+  const { isAtmospheric, setVisualTheme, cycleBackdrop } = useVisualTheme();
   const [internalOpen, setInternalOpen] = useState(false);
 
   const isControlled = propIsOpen !== undefined;
@@ -233,7 +235,10 @@ export function CommandPalette({
             role="dialog"
             aria-modal="true"
             aria-label="Global Curriculum Search"
-            className="glass-card w-full max-w-2xl overflow-hidden rounded-2xl border border-white/15 bg-[#111118]/90 shadow-[0_24px_80px_-12px_rgba(0,0,0,0.85)]"
+            className={cn(
+              'glass-card w-full max-w-2xl overflow-hidden rounded-2xl border border-white/15 shadow-[0_24px_80px_-12px_rgba(0,0,0,0.85)]',
+              isAtmospheric ? 'bg-[rgba(10,16,20,0.88)]' : 'bg-[#111118]/90'
+            )}
           >
             {/* Search Input */}
             <div className="flex items-center gap-3 border-b border-[var(--border-color)] px-4 py-3.5">
@@ -279,6 +284,30 @@ export function CommandPalette({
                   <p className="mt-1 text-xs text-[var(--text-tertiary)]">
                     Try &quot;Data Structures&quot;, &quot;CSE&quot;, or &quot;Signals&quot;
                   </p>
+                  <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setVisualTheme(isAtmospheric ? 'spatial-3d' : 'atmospheric-glass');
+                        closePalette();
+                      }}
+                      className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:bg-white/15 transition-colors"
+                    >
+                      Switch to {isAtmospheric ? 'Spatial 3D' : 'Atmospheric Glass'}
+                    </button>
+                    {isAtmospheric && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          cycleBackdrop();
+                          closePalette();
+                        }}
+                        className="rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-amber-300 hover:bg-white/15 transition-colors"
+                      >
+                        Next VNIT Campus Backdrop
+                      </button>
+                    )}
+                  </div>
                 </div>
               ) : orderedResults.length === 0 ? (
                 <div className="py-12 text-center">

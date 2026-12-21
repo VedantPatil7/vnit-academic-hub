@@ -18,6 +18,8 @@ import { useSpatial } from '@/components/spatial/SpatialContext';
 import { SpatialCard } from '@/components/spatial/SpatialCard';
 import { AutoColorDriftToggle } from '@/components/spatial/SpatialControls';
 import { GEMSTONE_SCHEMES, getSubjectPalette } from '@/lib/subject-palette';
+import { useVisualTheme } from '@/components/theme/VisualThemeContext';
+import { AtmosphericHomeHero } from '@/components/atmospheric/AtmosphericHomeHero';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -68,11 +70,16 @@ const yearDescriptions = [
 ];
 
 export default function HomePage() {
+  const { isAtmospheric } = useVisualTheme();
   const { setActiveSubjectKey, triggerWarpBurst, prefersReducedMotion } = useSpatial();
 
   useEffect(() => {
     setActiveSubjectKey(null);
   }, [setActiveSubjectKey]);
+
+  if (isAtmospheric) {
+    return <AtmosphericHomeHero />;
+  }
 
   return (
     <div className="relative overflow-hidden">

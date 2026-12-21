@@ -37,6 +37,7 @@ import { useSpatial } from '@/components/spatial/SpatialContext';
 import { SectionEntrance, CascadeGroup, CascadeItem } from '@/components/spatial/SectionTransition';
 import { ReadingFocusToggle } from '@/components/spatial/SpatialControls';
 import { getSubjectPalette } from '@/lib/subject-palette';
+import { useVisualTheme } from '@/components/theme/VisualThemeContext';
 
 export default function TopicWorkspacePage() {
   const params = useParams<{
@@ -63,6 +64,7 @@ export default function TopicWorkspacePage() {
 
   const yearMeta = getAcademicYear(year);
   const departmentMeta = getDepartment(department);
+  const { isAtmospheric } = useVisualTheme();
   const { setActiveSubjectKey, setIsRecedingHub, triggerWarpBurst } = useSpatial();
 
   const [isTheaterMode, setIsTheaterMode] = useState(false);
@@ -70,7 +72,10 @@ export default function TopicWorkspacePage() {
   const [mobileTab, setMobileTab] = useState<'notes' | 'problems'>('notes');
 
   const semesterId = subjectData ? getSemesterId(subjectData.semesterNumber) : undefined;
-  const palette = getSubjectPalette(subjectData?.id);
+  const rawPalette = getSubjectPalette(subjectData?.id);
+  const palette = isAtmospheric
+    ? { ...rawPalette, primary: '#F5A623', secondary: '#E2EEF5' }
+    : rawPalette;
 
   // Lock subject signature palette while in Topic Workspace
   useEffect(() => {
@@ -247,7 +252,7 @@ export default function TopicWorkspacePage() {
                 label="Mark Complete"
               />
 
-              <ReadingFocusToggle />
+              {!isAtmospheric && <ReadingFocusToggle />}
 
               <button
                 type="button"
