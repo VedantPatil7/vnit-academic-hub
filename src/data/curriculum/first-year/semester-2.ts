@@ -21,18 +21,18 @@ export const semester2Subjects: Subject[] = [
           {
             platform: 'YouTube',
             title: 'Vectors | Chapter 1, Essence of linear algebra',
-            embedUrl: 'https://www.youtube-nocookie.com/embed/fNk_zzaMoSs',
+            embedUrl: 'https://www.youtube.com/embed/fNk_zzaMoSs?rel=0',
             fallbackUrl: 'https://www.youtube.com/watch?v=fNk_zzaMoSs',
             duration: '09:52',
             instructor: '3Blue1Brown (Grant Sanderson)',
           },
           {
-            platform: 'YouTube',
-            title: 'Vector spaces | Linear Algebra',
-            embedUrl: 'https://www.youtube-nocookie.com/embed/lCB7_KFn6Eo',
-            fallbackUrl: 'https://www.youtube.com/watch?v=lCB7_KFn6Eo',
-            duration: '13:45',
-            instructor: 'Khan Academy',
+            platform: 'MIT OCW',
+            title: 'Independence, Basis, and Dimension',
+            embedUrl: 'https://www.youtube.com/embed/eeMJg4uI7o0?rel=0',
+            fallbackUrl: 'https://www.youtube.com/watch?v=eeMJg4uI7o0',
+            duration: '13:20',
+            instructor: 'MIT OpenCourseWare',
           },
         ],
         lectureNotes: `## Vector Spaces and Subspaces
@@ -217,7 +217,7 @@ Determine whether $W = \\{(x, y, z)^T \\in \\mathbb{R}^3 : 2x - y + 3z = 0\\}$ i
           {
             platform: 'YouTube',
             title: 'Eigenvectors and eigenvalues | Chapter 14, Essence of linear algebra',
-            embedUrl: 'https://www.youtube-nocookie.com/embed/PFDu9oVAE-g',
+            embedUrl: 'https://www.youtube.com/embed/PFDu9oVAE-g?rel=0',
             fallbackUrl: 'https://www.youtube.com/watch?v=PFDu9oVAE-g',
             duration: '17:15',
             instructor: '3Blue1Brown (Grant Sanderson)',
@@ -225,7 +225,7 @@ Determine whether $W = \\{(x, y, z)^T \\in \\mathbb{R}^3 : 2x - y + 3z = 0\\}$ i
           {
             platform: 'YouTube',
             title: '21. Eigenvalues and Eigenvectors | MIT 18.06 Linear Algebra',
-            embedUrl: 'https://www.youtube-nocookie.com/embed/cdZnhQjJu4I',
+            embedUrl: 'https://www.youtube.com/embed/cdZnhQjJu4I?rel=0',
             fallbackUrl: 'https://www.youtube.com/watch?v=cdZnhQjJu4I',
             duration: '51:24',
             instructor: 'Prof. Gilbert Strang (MIT OCW)',
@@ -406,8 +406,8 @@ Diagonalize $A = \\begin{bmatrix} 4 & 1 \\\\ 2 & 3 \\end{bmatrix}$ and compute $
         videos: [
           {
             platform: 'YouTube',
-            title: "Euler's formula with introductory group theory",
-            embedUrl: 'https://www.youtube-nocookie.com/embed/mvmuCPvRoWQ',
+            title: 'Euler\'s formula with introductory group theory',
+            embedUrl: 'https://www.youtube.com/embed/mvmuCPvRoWQ?rel=0',
             fallbackUrl: 'https://www.youtube.com/watch?v=mvmuCPvRoWQ',
             duration: '31:57',
             instructor: '3Blue1Brown (Grant Sanderson)',
@@ -415,7 +415,7 @@ Diagonalize $A = \\begin{bmatrix} 4 & 1 \\\\ 2 & 3 \\end{bmatrix}$ and compute $
           {
             platform: 'YouTube',
             title: 'Introduction to complex numbers | Imaginary and complex numbers',
-            embedUrl: 'https://www.youtube-nocookie.com/embed/SP-YJe7Vldo',
+            embedUrl: 'https://www.youtube.com/embed/SP-YJe7Vldo?rel=0',
             fallbackUrl: 'https://www.youtube.com/watch?v=SP-YJe7Vldo',
             duration: '05:10',
             instructor: 'Khan Academy',
@@ -603,7 +603,7 @@ By the Residue Theorem, the integral equals $2\\pi i(1 + 0) = 2\\pi i$.`,
           {
             platform: 'YouTube',
             title: 'But what is a Laplace Transform?',
-            embedUrl: 'https://www.youtube-nocookie.com/embed/j0wJBEZdwLs',
+            embedUrl: 'https://www.youtube.com/embed/j0wJBEZdwLs?rel=0',
             fallbackUrl: 'https://www.youtube.com/watch?v=j0wJBEZdwLs',
             duration: '26:37',
             instructor: '3Blue1Brown (Grant Sanderson)',
@@ -611,7 +611,7 @@ By the Residue Theorem, the integral equals $2\\pi i(1 + 0) = 2\\pi i$.`,
           {
             platform: 'YouTube',
             title: 'Laplace Transform 2 | Differential equations',
-            embedUrl: 'https://www.youtube-nocookie.com/embed/33TYoybjqPg',
+            embedUrl: 'https://www.youtube.com/embed/33TYoybjqPg?rel=0',
             fallbackUrl: 'https://www.youtube.com/watch?v=33TYoybjqPg',
             duration: '08:11',
             instructor: 'Khan Academy',
@@ -821,7 +821,7 @@ $$y(t) = \\frac{1}{2}\\sin(2t) + \\frac{1}{8}(\\sin(2t) - 2t\\cos(2t)) = \\frac{
           {
             platform: 'YouTube',
             title: 'General Chemistry 1 Review Study Guide (Atomic Structure & Bonding)',
-            embedUrl: 'https://www.youtube-nocookie.com/embed/5yw1YH7YA7c',
+            embedUrl: 'https://www.youtube.com/embed/5yw1YH7YA7c?rel=0',
             fallbackUrl: 'https://www.youtube.com/watch?v=5yw1YH7YA7c',
             duration: '01:02:14',
             instructor: 'The Organic Chemistry Tutor',
@@ -829,7 +829,7 @@ $$y(t) = \\frac{1}{2}\\sin(2t) + \\frac{1}{8}(\\sin(2t) - 2t\\cos(2t)) = \\frac{
           {
             platform: 'YouTube',
             title: 'Atomic Hook-Ups - Types of Chemical Bonds: Crash Course Chemistry #22',
-            embedUrl: 'https://www.youtube-nocookie.com/embed/QXT4OVM4vXI',
+            embedUrl: 'https://www.youtube.com/embed/QXT4OVM4vXI?rel=0',
             fallbackUrl: 'https://www.youtube.com/watch?v=QXT4OVM4vXI',
             duration: '09:46',
             instructor: 'CrashCourse (Hank Green)',
@@ -1014,7 +1014,7 @@ Determine the bond order, magnetic nature, and stability order of $\\text{O}_2$,
           {
             platform: 'YouTube',
             title: 'The First and Zeroth Laws of Thermodynamics: Crash Course Engineering #9',
-            embedUrl: 'https://www.youtube-nocookie.com/embed/fSEFfWf2au0',
+            embedUrl: 'https://www.youtube.com/embed/fSEFfWf2au0?rel=0',
             fallbackUrl: 'https://www.youtube.com/watch?v=fSEFfWf2au0',
             duration: '10:02',
             instructor: 'CrashCourse (Dr. Shini Somara)',
@@ -1022,7 +1022,7 @@ Determine the bond order, magnetic nature, and stability order of $\\text{O}_2$,
           {
             platform: 'YouTube',
             title: 'Internal Energy, Heat, and Work - Thermodynamic Systems',
-            embedUrl: 'https://www.youtube-nocookie.com/embed/E7s-hIoyNqY',
+            embedUrl: 'https://www.youtube.com/embed/E7s-hIoyNqY?rel=0',
             fallbackUrl: 'https://www.youtube.com/watch?v=E7s-hIoyNqY',
             duration: '16:12',
             instructor: 'The Organic Chemistry Tutor',
@@ -1213,7 +1213,7 @@ Calculate $\\Delta G^\\circ$ and $K_p$ at $298\\text{ K}$ for a reaction with $\
           {
             platform: 'YouTube',
             title: 'Polymers: Crash Course Chemistry #45',
-            embedUrl: 'https://www.youtube-nocookie.com/embed/rHxxLYzJ8Sw',
+            embedUrl: 'https://www.youtube.com/embed/rHxxLYzJ8Sw?rel=0',
             fallbackUrl: 'https://www.youtube.com/watch?v=rHxxLYzJ8Sw',
             duration: '10:15',
             instructor: 'CrashCourse (Hank Green)',
@@ -1221,7 +1221,7 @@ Calculate $\\Delta G^\\circ$ and $K_p$ at $298\\text{ K}$ for a reaction with $\
           {
             platform: 'YouTube',
             title: 'Mod-01 Lec-01 Introduction to Polymers | NPTEL IIT Kharagpur',
-            embedUrl: 'https://www.youtube-nocookie.com/embed/jSNlmOwpxYg',
+            embedUrl: 'https://www.youtube.com/embed/jSNlmOwpxYg?rel=0',
             fallbackUrl: 'https://www.youtube.com/watch?v=jSNlmOwpxYg',
             duration: '57:50',
             instructor: 'Prof. Basudam Adhikari (NPTEL)',
@@ -1412,16 +1412,16 @@ $$\\bar{M}_w = \\frac{15.5 \\times 10^8}{35{,}000} \\approx 44{,}286\\text{ g/mo
         videos: [
           {
             platform: 'YouTube',
-            title: 'C - CS50 Lecture 1 (Variables, Types, Conditionals, Loops)',
-            embedUrl: 'https://www.youtube-nocookie.com/embed/3QL5buS0hs0',
-            fallbackUrl: 'https://www.youtube.com/watch?v=3QL5buS0hs0',
-            duration: '02:02:14',
-            instructor: 'David J. Malan (Harvard CS50)',
+            title: 'Increment and Decrement Operators in C (Part 1)',
+            embedUrl: 'https://www.youtube.com/embed/Lpo1QYsuAmM?rel=0',
+            fallbackUrl: 'https://www.youtube.com/watch?v=Lpo1QYsuAmM',
+            duration: '10:55',
+            instructor: 'Neso Academy',
           },
           {
             platform: 'YouTube',
             title: 'C Programming Tutorial for Beginners',
-            embedUrl: 'https://www.youtube-nocookie.com/embed/KJgsSFOSQv0',
+            embedUrl: 'https://www.youtube.com/embed/KJgsSFOSQv0?rel=0',
             fallbackUrl: 'https://www.youtube.com/watch?v=KJgsSFOSQv0',
             duration: '03:46:13',
             instructor: 'Mike Dane (freeCodeCamp)',
@@ -1626,7 +1626,7 @@ for (int i = 2; i * i <= n; i++) {
           {
             platform: 'YouTube',
             title: 'Recursion - CS50 Short',
-            embedUrl: 'https://www.youtube-nocookie.com/embed/jUyQqLvg8Qw',
+            embedUrl: 'https://www.youtube.com/embed/jUyQqLvg8Qw?rel=0',
             fallbackUrl: 'https://www.youtube.com/watch?v=jUyQqLvg8Qw',
             duration: '15:10',
             instructor: 'Doug Lloyd (Harvard CS50)',
@@ -1634,7 +1634,7 @@ for (int i = 2; i * i <= n; i++) {
           {
             platform: 'YouTube',
             title: 'What on Earth is Recursion? - Computerphile',
-            embedUrl: 'https://www.youtube-nocookie.com/embed/Mv9NEXX1VHc',
+            embedUrl: 'https://www.youtube.com/embed/Mv9NEXX1VHc?rel=0',
             fallbackUrl: 'https://www.youtube.com/watch?v=Mv9NEXX1VHc',
             duration: '09:44',
             instructor: 'Prof. Thorsten Altenkirch (Computerphile)',
@@ -1838,7 +1838,7 @@ void hanoi(int n, char src, char aux, char dst) {
           {
             platform: 'YouTube',
             title: 'Arrays - CS50 Short',
-            embedUrl: 'https://www.youtube-nocookie.com/embed/K1yC1xshF40',
+            embedUrl: 'https://www.youtube.com/embed/K1yC1xshF40?rel=0',
             fallbackUrl: 'https://www.youtube.com/watch?v=K1yC1xshF40',
             duration: '14:15',
             instructor: 'Doug Lloyd (Harvard CS50)',
@@ -1846,7 +1846,7 @@ void hanoi(int n, char src, char aux, char dst) {
           {
             platform: 'YouTube',
             title: 'Definition of Array | C Programming',
-            embedUrl: 'https://www.youtube-nocookie.com/embed/55l-aZ7_F24',
+            embedUrl: 'https://www.youtube.com/embed/55l-aZ7_F24?rel=0',
             fallbackUrl: 'https://www.youtube.com/watch?v=55l-aZ7_F24',
             duration: '08:06',
             instructor: 'Neso Academy',
@@ -2043,7 +2043,7 @@ for (int i = 0; i < m; i++) {
           {
             platform: 'YouTube',
             title: 'You Will Never Ask About Pointers Again After Watching This Video',
-            embedUrl: 'https://www.youtube-nocookie.com/embed/2ybLD6_2gKM',
+            embedUrl: 'https://www.youtube.com/embed/2ybLD6_2gKM?rel=0',
             fallbackUrl: 'https://www.youtube.com/watch?v=2ybLD6_2gKM',
             duration: '08:21',
             instructor: 'Low Level Learning',
@@ -2051,7 +2051,7 @@ for (int i = 0; i < m; i++) {
           {
             platform: 'YouTube',
             title: 'Declaring & Initializing Pointers in C',
-            embedUrl: 'https://www.youtube-nocookie.com/embed/b3G9RjG4l2s',
+            embedUrl: 'https://www.youtube.com/embed/b3G9RjG4l2s?rel=0',
             fallbackUrl: 'https://www.youtube.com/watch?v=b3G9RjG4l2s',
             duration: '06:51',
             instructor: 'Neso Academy',
@@ -2249,7 +2249,7 @@ int main(void) {
           {
             platform: 'YouTube',
             title: 'Structure Padding in C (Structures and Memory Layout)',
-            embedUrl: 'https://www.youtube-nocookie.com/embed/aROgtACPjjg',
+            embedUrl: 'https://www.youtube.com/embed/aROgtACPjjg?rel=0',
             fallbackUrl: 'https://www.youtube.com/watch?v=aROgtACPjjg',
             duration: '12:55',
             instructor: 'Neso Academy',
@@ -2257,7 +2257,7 @@ int main(void) {
           {
             platform: 'YouTube',
             title: 'File Handling in C - Part 1',
-            embedUrl: 'https://www.youtube-nocookie.com/embed/ZIe_j8xAkU4',
+            embedUrl: 'https://www.youtube.com/embed/ZIe_j8xAkU4?rel=0',
             fallbackUrl: 'https://www.youtube.com/watch?v=ZIe_j8xAkU4',
             duration: '19:08',
             instructor: 'Jenny\'s Lectures CS IT',
@@ -2477,8 +2477,8 @@ int main(void) {
         videos: [
           {
             platform: 'YouTube',
-            title: "Ohm's Law Explained - The Basics Circuit Theory",
-            embedUrl: 'https://www.youtube-nocookie.com/embed/HsLLq6Rm5tU',
+            title: 'Ohm\'s Law Explained - The Basics Circuit Theory',
+            embedUrl: 'https://www.youtube.com/embed/HsLLq6Rm5tU?rel=0',
             fallbackUrl: 'https://www.youtube.com/watch?v=HsLLq6Rm5tU',
             duration: '09:49',
             instructor: 'The Engineering Mindset',
@@ -2486,7 +2486,7 @@ int main(void) {
           {
             platform: 'YouTube',
             title: 'Series and Parallel Circuits',
-            embedUrl: 'https://www.youtube-nocookie.com/embed/x2EuYqj_0Uk',
+            embedUrl: 'https://www.youtube.com/embed/x2EuYqj_0Uk?rel=0',
             fallbackUrl: 'https://www.youtube.com/watch?v=x2EuYqj_0Uk',
             duration: '08:05',
             instructor: 'Bozeman Science',
@@ -2664,19 +2664,19 @@ A $12\\text{ V}$ battery is in series with $4\\,\\Omega$ and $8\\,\\Omega$ resis
         videos: [
           {
             platform: 'YouTube',
-            title: 'AC Circuits Basics, Impedance, Resonant Frequency, RL RC RLC',
-            embedUrl: 'https://www.youtube-nocookie.com/embed/C8o2UpqzuKI',
-            fallbackUrl: 'https://www.youtube.com/watch?v=C8o2UpqzuKI',
-            duration: '36:14',
-            instructor: 'The Organic Chemistry Tutor',
+            title: 'Electrical Engineering: Ch 11 AC Circuit Analysis (1 of 34) Introduction',
+            embedUrl: 'https://www.youtube.com/embed/A0G1cMv55R8?rel=0',
+            fallbackUrl: 'https://www.youtube.com/watch?v=A0G1cMv55R8',
+            duration: '3:22',
+            instructor: 'Michel van Biezen',
           },
           {
             platform: 'YouTube',
-            title: 'Lecture 37: Single Phase AC Circuits | NPTEL',
-            embedUrl: 'https://www.youtube-nocookie.com/embed/2TBz5_UeWTw',
-            fallbackUrl: 'https://www.youtube.com/watch?v=2TBz5_UeWTw',
-            duration: '53:12',
-            instructor: 'Prof. N.K. De (NPTEL IIT Kharagpur)',
+            title: 'AC Circuits - Impedance & Resonant Frequency',
+            embedUrl: 'https://www.youtube.com/embed/tcP9c6SnGQs?rel=0',
+            fallbackUrl: 'https://www.youtube.com/watch?v=tcP9c6SnGQs',
+            duration: '30:33',
+            instructor: 'The Organic Chemistry Tutor',
           },
         ],
         lectureNotes: `## Sinusoidal Waveforms, RMS Values, and Phasors
@@ -2854,7 +2854,7 @@ A series $RLC$ circuit with $R = 10\\,\\Omega$, $L = 0.1\\text{ H}$, and $C = 10
           {
             platform: 'YouTube',
             title: 'How Does a Transformer Work - Working Principle',
-            embedUrl: 'https://www.youtube-nocookie.com/embed/UchitHGF4n8',
+            embedUrl: 'https://www.youtube.com/embed/UchitHGF4n8?rel=0',
             fallbackUrl: 'https://www.youtube.com/watch?v=UchitHGF4n8',
             duration: '12:59',
             instructor: 'The Engineering Mindset',
@@ -2862,7 +2862,7 @@ A series $RLC$ circuit with $R = 10\\,\\Omega$, $L = 0.1\\text{ H}$, and $C = 10
           {
             platform: 'YouTube',
             title: 'Transformers - Physics Problems',
-            embedUrl: 'https://www.youtube-nocookie.com/embed/GJm-FOMeG4E',
+            embedUrl: 'https://www.youtube.com/embed/GJm-FOMeG4E?rel=0',
             fallbackUrl: 'https://www.youtube.com/watch?v=GJm-FOMeG4E',
             duration: '14:21',
             instructor: 'The Organic Chemistry Tutor',
@@ -3045,7 +3045,7 @@ A $20\\text{ kVA}, 2000/200\\text{ V}, 50\\text{ Hz}$ transformer has iron loss 
           {
             platform: 'YouTube',
             title: 'How Does an Induction Motor Work?',
-            embedUrl: 'https://www.youtube-nocookie.com/embed/N7TZ4gm3aUg',
+            embedUrl: 'https://www.youtube.com/embed/N7TZ4gm3aUg?rel=0',
             fallbackUrl: 'https://www.youtube.com/watch?v=N7TZ4gm3aUg',
             duration: '12:57',
             instructor: 'The Engineering Mindset',
@@ -3053,7 +3053,7 @@ A $20\\text{ kVA}, 2000/200\\text{ V}, 50\\text{ Hz}$ transformer has iron loss 
           {
             platform: 'YouTube',
             title: 'DC Motor, How it works?',
-            embedUrl: 'https://www.youtube-nocookie.com/embed/GQatiB-JHdI',
+            embedUrl: 'https://www.youtube.com/embed/GQatiB-JHdI?rel=0',
             fallbackUrl: 'https://www.youtube.com/watch?v=GQatiB-JHdI',
             duration: '04:49',
             instructor: 'Learn Engineering',
@@ -3250,15 +3250,15 @@ A $4$-pole, $50\\text{ Hz}$, 3-phase induction motor runs at $1440\\text{ rpm}$ 
           {
             platform: 'YouTube',
             title: 'How a handful of tech companies control billions of minds every day | Tristan Harris',
-            embedUrl: 'https://www.youtube-nocookie.com/embed/6kPHnl-RsVI',
+            embedUrl: 'https://www.youtube.com/embed/6kPHnl-RsVI?rel=0',
             fallbackUrl: 'https://www.youtube.com/watch?v=6kPHnl-RsVI',
             duration: '17:01',
             instructor: 'Tristan Harris (TED)',
           },
           {
             platform: 'YouTube',
-            title: "How I'm fighting bias in algorithms | Joy Buolamwini",
-            embedUrl: 'https://www.youtube-nocookie.com/embed/UG_X_7g63rY',
+            title: 'How I\'m fighting bias in algorithms | Joy Buolamwini',
+            embedUrl: 'https://www.youtube.com/embed/UG_X_7g63rY?rel=0',
             fallbackUrl: 'https://www.youtube.com/watch?v=UG_X_7g63rY',
             duration: '08:44',
             instructor: 'Joy Buolamwini (TEDxBeaconStreet)',
@@ -3426,7 +3426,7 @@ When quality-control data reveals structural fatigue below safety factor thresho
           {
             platform: 'YouTube',
             title: 'Samvidhaan - Episode 1: The Making of the Indian Constitution | Sansad TV',
-            embedUrl: 'https://www.youtube-nocookie.com/embed/0U9KDQnIsNk',
+            embedUrl: 'https://www.youtube.com/embed/0U9KDQnIsNk?rel=0',
             fallbackUrl: 'https://www.youtube.com/watch?v=0U9KDQnIsNk',
             duration: '57:50',
             instructor: 'Sansad TV (Rajya Sabha TV)',
@@ -3434,7 +3434,7 @@ When quality-control data reveals structural fatigue below safety factor thresho
           {
             platform: 'YouTube',
             title: 'Samvidhaan - Episode 2: Making of the Constitution | Sansad TV',
-            embedUrl: 'https://www.youtube-nocookie.com/embed/TVz6qKbYBmE',
+            embedUrl: 'https://www.youtube.com/embed/TVz6qKbYBmE?rel=0',
             fallbackUrl: 'https://www.youtube.com/watch?v=TVz6qKbYBmE',
             duration: '58:42',
             instructor: 'Sansad TV (Rajya Sabha TV)',
