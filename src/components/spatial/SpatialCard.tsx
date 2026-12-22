@@ -79,36 +79,43 @@ export function SpatialCard({
   // Atmospheric Glass Theme Card (Deep smoked frosted glass, hairline border, subtle radial hover glow)
   if (isAtmospheric) {
     return (
-      <motion.div
-        ref={cardRef}
-        onClick={onClick}
-        onMouseEnter={() => setHovered(true)}
-        onMouseMove={handleMouseMove}
-        onMouseLeave={handleMouseLeave}
-        whileHover={prefersReducedMotion ? undefined : { y: -3 }}
-        transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-        style={{
-          background: hovered ? 'rgba(15, 23, 30, 0.66)' : 'rgba(12, 18, 24, 0.52)',
-          backdropFilter: 'blur(20px) saturate(140%)',
-          WebkitBackdropFilter: 'blur(20px) saturate(140%)',
-          border: hovered
-            ? '1px solid rgba(255, 255, 255, 0.28)'
-            : '1px solid rgba(255, 255, 255, 0.14)',
-          boxShadow:
-            'inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 20px 50px rgba(0, 0, 0, 0.4)',
-        }}
-        className={cn(
-          'relative h-full overflow-hidden rounded-[22px] transition-colors duration-300',
-          className
-        )}
+      <div
+        data-scroll-tilt
+        data-hovered={hovered ? 'true' : 'false'}
+        data-cursor-hover={onClick ? 'true' : undefined}
+        className="h-full"
       >
         <motion.div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 transition-opacity duration-200"
-          style={{ opacity: hovered ? 1 : 0, background: atmosphericRadial }}
-        />
-        <div className="relative z-10 h-full">{children}</div>
-      </motion.div>
+          ref={cardRef}
+          onClick={onClick}
+          onMouseEnter={() => setHovered(true)}
+          onMouseMove={handleMouseMove}
+          onMouseLeave={handleMouseLeave}
+          whileHover={prefersReducedMotion ? undefined : { y: -3 }}
+          transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+          style={{
+            background: hovered ? 'rgba(15, 23, 30, 0.66)' : 'rgba(12, 18, 24, 0.52)',
+            backdropFilter: 'blur(20px) saturate(140%)',
+            WebkitBackdropFilter: 'blur(20px) saturate(140%)',
+            border: hovered
+              ? '1px solid rgba(255, 255, 255, 0.28)'
+              : '1px solid rgba(255, 255, 255, 0.14)',
+            boxShadow:
+              'inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 20px 50px rgba(0, 0, 0, 0.4)',
+          }}
+          className={cn(
+            'relative h-full overflow-hidden rounded-[22px] transition-colors duration-300',
+            className
+          )}
+        >
+          <motion.div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 transition-opacity duration-200"
+            style={{ opacity: hovered ? 1 : 0, background: atmosphericRadial }}
+          />
+          <div className="relative z-10 h-full">{children}</div>
+        </motion.div>
+      </div>
     );
   }
 
@@ -121,7 +128,13 @@ export function SpatialCard({
     : `inset 0 1.5px 1px rgba(255, 255, 255, 0.45), inset 1px 0 0 rgba(255, 255, 255, 0.22), 0 6px 0 rgba(${r}, ${g}, ${b}, 0.32), 0 18px 40px -10px rgba(${r}, ${g}, ${b}, 0.45)`;
 
   return (
-    <div style={{ perspective: '1000px' }} className="h-full">
+    <div
+      style={{ perspective: '1000px' }}
+      data-scroll-tilt
+      data-hovered={hovered ? 'true' : 'false'}
+      data-cursor-hover={onClick ? 'true' : undefined}
+      className="h-full"
+    >
       <motion.div
         ref={cardRef}
         onClick={onClick}

@@ -391,3 +391,110 @@ pre {
     scroll-behavior: auto !important;
   }
 }
+
+/* ============================================================================
+   S2: Zero-G Spatial Drift Smooth Scroll Engine
+   ============================================================================ */
+html.s2-smooth-scroll-active {
+  scroll-behavior: auto;
+}
+
+/* ============================================================================
+   C4: 3D Magnetic Reticle Custom Cursor
+   ============================================================================ */
+html.custom-cursor-active,
+html.custom-cursor-active * {
+  cursor: none !important;
+}
+
+html.custom-cursor-active input:not([type='submit']):not([type='button']):not([type='checkbox']):not([type='radio']):not([type='range']),
+html.custom-cursor-active textarea,
+html.custom-cursor-active [contenteditable='true'] {
+  cursor: text !important;
+}
+
+html.custom-cursor-active select {
+  cursor: pointer !important;
+}
+
+#cursor-c4-reticle {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 34px;
+  height: 34px;
+  pointer-events: none;
+  z-index: 9999;
+  will-change: transform, width, height;
+  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.85));
+  transition: filter 180ms ease, opacity 160ms ease;
+}
+
+#cursor-c4-reticle.is-magnetic {
+  filter: drop-shadow(0 0 10px rgba(167, 139, 250, 0.95));
+}
+
+#cursor-c4-reticle .c4-bracket {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  border-color: #38bdf8;
+  border-style: solid;
+  border-width: 0;
+  transition: border-color 180ms ease;
+}
+
+#cursor-c4-reticle.is-magnetic .c4-bracket {
+  border-color: #a78bfa;
+}
+
+#cursor-c4-reticle .c4-bracket-tl {
+  top: 0;
+  left: 0;
+  border-top-width: 2px;
+  border-left-width: 2px;
+  border-top-left-radius: 3px;
+}
+
+#cursor-c4-reticle .c4-bracket-tr {
+  top: 0;
+  right: 0;
+  border-top-width: 2px;
+  border-right-width: 2px;
+  border-top-right-radius: 3px;
+}
+
+#cursor-c4-reticle .c4-bracket-bl {
+  bottom: 0;
+  left: 0;
+  border-bottom-width: 2px;
+  border-left-width: 2px;
+  border-bottom-left-radius: 3px;
+}
+
+#cursor-c4-reticle .c4-bracket-br {
+  bottom: 0;
+  right: 0;
+  border-bottom-width: 2px;
+  border-right-width: 2px;
+  border-bottom-right-radius: 3px;
+}
+
+#cursor-c4-center {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 4px;
+  border-radius: 9999px;
+  background-color: #ffffff;
+  box-shadow: 0 0 8px #38bdf8;
+  pointer-events: none;
+  z-index: 9999;
+  will-change: transform;
+  transition: opacity 160ms ease, box-shadow 180ms ease;
+}
+
+#cursor-c4-center.is-magnetic {
+  box-shadow: 0 0 10px #a78bfa;
+}

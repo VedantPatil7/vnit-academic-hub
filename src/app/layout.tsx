@@ -6,6 +6,8 @@ import { Footer } from '@/components/layout/Footer';
 import { SearchProvider } from '@/components/search/SearchProvider';
 import { SpatialProvider } from '@/components/spatial/SpatialContext';
 import { SpatialAuroraCanvas } from '@/components/spatial/SpatialAuroraCanvas';
+import { MagneticCursor } from '@/components/spatial/MagneticCursor';
+import { SmoothScrollEngine } from '@/components/spatial/SmoothScrollEngine';
 import { VisualThemeProvider } from '@/components/theme/VisualThemeContext';
 import { AtmosphericBackdrop } from '@/components/atmospheric/AtmosphericBackdrop';
 import { AtmosphericFrame } from '@/components/atmospheric/AtmosphericFrame';
@@ -29,6 +31,8 @@ export default function RootLayout({
       <body className={`${inter.variable} ${jetbrains.variable} font-sans relative`}>
         <VisualThemeProvider>
           <SpatialProvider>
+            <MagneticCursor />
+            <SmoothScrollEngine />
             <SpatialAuroraCanvas />
             <AtmosphericBackdrop />
             <AtmosphericFrame />
