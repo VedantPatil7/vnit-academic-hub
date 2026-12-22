@@ -38,11 +38,6 @@ export function SpatialAuroraCanvas() {
     prefersReducedMotion,
   } = useSpatial();
 
-  const isAtmosphericRef = useRef(isAtmospheric);
-  useEffect(() => {
-    isAtmosphericRef.current = isAtmospheric;
-  }, [isAtmospheric]);
-
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const targetPrimaryRef = useRef(activePalette.primaryRgb);
   const targetSecondaryRef = useRef(activePalette.secondaryRgb);
@@ -72,10 +67,14 @@ export function SpatialAuroraCanvas() {
   }, [warpBurstToken, prefersReducedMotion]);
 
   useEffect(() => {
+    if (isAtmospheric) return;
+
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d', { alpha: true });
     if (!ctx) return;
+
+    let cancelled = false;
 
     let width = window.innerWidth;
     let height = window.innerHeight;
@@ -139,16 +138,9 @@ export function SpatialAuroraCanvas() {
     let lastTime = performance.now();
 
     const drawFrame = (now: number) => {
+      if (cancelled) return;
       const dt = Math.min(48, now - lastTime) / 16.667;
       lastTime = now;
-
-      if (isAtmosphericRef.current) {
-        ctx.clearRect(0, 0, width, height);
-        if (!reducedRef.current) {
-          rafId = window.requestAnimationFrame(drawFrame);
-        }
-        return;
-      }
 
       const isLightMode =
         document.documentElement.getAttribute('data-theme') === 'light';
@@ -389,24 +381,25 @@ export function SpatialAuroraCanvas() {
 
       ctx.globalCompositeOperation = 'source-over';
 
-      if (!isReduced) {
+      if (!isReduced && !cancelled) {
         rafId = window.requestAnimationFrame(drawFrame);
       }
     };
 
-    if (reducedRef.current) {
+    if (prefersReducedMotion) {
       drawFrame(performance.now());
     } else {
       rafId = window.requestAnimationFrame(drawFrame);
     }
 
     return () => {
+      cancelled = true;
       window.cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
       window.removeEventListener('mousemove', handleMouseMove);
       document.removeEventListener('mouseleave', handleMouseLeave);
     };
-  }, []);
+  }, [isAtmospheric, prefersReducedMotion]);
 
   if (isAtmospheric) return null;
 
