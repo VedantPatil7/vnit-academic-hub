@@ -57,20 +57,20 @@ export function Navbar() {
             y: showNav ? 0 : -10,
           }}
           transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-          className="fixed top-3 md:top-7 left-3 md:left-7 right-3 md:right-7 z-40 h-16 px-4 sm:px-8 flex items-center justify-between gap-3 pointer-events-auto"
+          className="fixed top-3 md:top-7 left-3 md:left-7 right-3 md:right-7 z-40 h-14 sm:h-16 px-3 sm:px-8 flex items-center justify-between gap-2 pointer-events-auto"
         >
           {/* Left: Warm Amber Minimal Emblem + Crisp VNIT Hub Wordmark */}
-          <Link href="/" className="flex items-center gap-2.5 group shrink-0">
-            <div className="flex h-8 w-8 items-center justify-center rounded-full border border-amber-400/35 bg-amber-400/15 text-[#F5A623] shadow-[0_0_18px_rgba(245,166,35,0.28)]">
-              <Sparkles className="h-4 w-4" />
+          <Link href="/" className="flex items-center gap-2 group shrink-0">
+            <div className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-full border border-amber-400/35 bg-amber-400/15 text-[#F5A623] shadow-[0_0_18px_rgba(245,166,35,0.28)]">
+              <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </div>
-            <span className="text-base sm:text-lg font-semibold tracking-tight text-white">
+            <span className="text-sm sm:text-lg font-semibold tracking-tight text-white whitespace-nowrap">
               VNIT Hub
             </span>
           </Link>
 
           {/* Right: Airy Translucent Links + Theme Switcher + Replay Intro + Solid White CTA */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             <nav
               aria-label="Atmospheric Navigation"
               className="hidden lg:flex items-center gap-1 mr-1"
@@ -103,7 +103,7 @@ export function Navbar() {
               onClick={replayIntro}
               title="Replay Atmospheric Intro"
               aria-label="Replay Atmospheric Intro"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-black/35 text-white/75 hover:border-white/30 hover:text-white backdrop-blur-xl transition-all"
+              className="hidden sm:inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-black/35 text-white/75 hover:border-white/30 hover:text-white backdrop-blur-xl transition-all"
             >
               <RotateCcw className="h-3.5 w-3.5" />
             </button>
@@ -112,7 +112,7 @@ export function Navbar() {
               type="button"
               onClick={handleOpenSearch}
               aria-label="Quick Jump Search"
-              className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-950 shadow-[0_6px_20px_rgba(255,255,255,0.2)] hover:bg-white/95 transition-all"
+              className="inline-flex items-center justify-center gap-1.5 rounded-full bg-white p-2 sm:px-3.5 sm:py-1.5 text-xs font-semibold text-slate-950 shadow-[0_6px_20px_rgba(255,255,255,0.2)] hover:bg-white/95 transition-all"
             >
               <Search className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">⌘K Search</span>
@@ -173,6 +173,17 @@ export function Navbar() {
                       {item.label}
                     </Link>
                   ))}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileOpen(false);
+                      replayIntro();
+                    }}
+                    className="inline-flex items-center gap-2 rounded-xl border border-white/12 bg-white/[0.04] px-3.5 py-2.5 text-sm font-medium text-amber-300 hover:bg-white/10 text-left"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    <span>Replay Intro</span>
+                  </button>
                 </div>
 
                 <div className="flex flex-col gap-2">
@@ -206,13 +217,13 @@ export function Navbar() {
   return (
     <>
       <header className="fixed top-0 left-0 right-0 z-50 h-16 bg-bg-primary/80 backdrop-blur-xl border-b border-border">
-        <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3">
+        <div className="max-w-7xl mx-auto h-full px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2">
           {/* Left: Brand */}
-          <Link href="/" className="flex items-center gap-2.5 group shrink-0">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500/20 via-purple-500/20 to-cyan-500/20 border border-indigo-500/30 flex items-center justify-center group-hover:border-indigo-400/60 transition-colors">
-              <GraduationCap className="w-5 h-5 text-indigo-400" />
+          <Link href="/" className="flex items-center gap-2 group shrink-0">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-indigo-500/20 via-purple-500/20 to-cyan-500/20 border border-indigo-500/30 flex items-center justify-center group-hover:border-indigo-400/60 transition-colors">
+              <GraduationCap className="w-4 h-4 sm:w-5 sm:h-5 text-indigo-400" />
             </div>
-            <span className="text-lg font-bold tracking-tight gradient-text">
+            <span className="text-sm sm:text-lg font-bold tracking-tight gradient-text whitespace-nowrap">
               VNIT Hub
             </span>
           </Link>
@@ -256,14 +267,14 @@ export function Navbar() {
           </nav>
 
           {/* Right: Theme Switcher Tab, Search, Light/Dark Toggle, Mobile Hamburger */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <ThemeSwitcherTab />
 
             <button
               type="button"
               onClick={handleOpenSearch}
               aria-label="Open search"
-              className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-bg-secondary/70 hover:bg-bg-tertiary border border-border hover:border-border-hover text-text-secondary hover:text-text-primary text-sm transition-all"
+              className="flex items-center gap-2 p-2 sm:px-3 sm:py-1.5 rounded-xl bg-bg-secondary/70 hover:bg-bg-tertiary border border-border hover:border-border-hover text-text-secondary hover:text-text-primary text-sm transition-all"
             >
               <Search className="w-4 h-4" />
               <span className="hidden md:inline text-xs font-medium">Search</span>

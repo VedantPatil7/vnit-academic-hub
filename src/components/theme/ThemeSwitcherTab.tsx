@@ -53,7 +53,7 @@ export function ThemeSwitcherTab({ className }: { className?: string }) {
             aria-selected={isActive}
             onClick={() => setVisualTheme(opt.id)}
             className={cn(
-              'relative z-10 inline-flex items-center gap-1.5 rounded-full px-2.5 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold transition-colors whitespace-nowrap',
+              'relative z-10 inline-flex items-center gap-1 sm:gap-1.5 rounded-full px-2 sm:px-3 py-1 text-[11px] sm:text-xs font-semibold transition-colors whitespace-nowrap',
               isActive
                 ? isAtmospheric
                   ? 'text-slate-950'
